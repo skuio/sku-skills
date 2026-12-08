@@ -1,0 +1,11 @@
+{
+  "integration_id": 12,
+  "recipient_name": "Jordan Lee",
+  "recipient_email": "jordan@northpeak-agency.example",
+  "note": "Please connect the Acme US TikTok Shop so orders start flowing into SKU.io.",
+  "expires_in": "7d",
+  "send_email": true,
+  "setup": {
+    "region": "US"
+  }
+}
