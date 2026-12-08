@@ -6,9 +6,9 @@ what SKU.io will be able to do, sign in at the provider and approve. Then you ch
 it or revoke it.
 
 It maps to `/api/integration-authorization-links` (scopes `integrations:read` to look,
-`integrations:write` to create, resend and revoke). The two `accounting` scopes are only for reading and linking a
-WooCommerce store's payout connection (worked example 2); every other step needs the `integrations`
-pair alone.
+`integrations:write` to create, resend and revoke). The two `accounting` scopes are only for a link that
+becomes a WooCommerce store's payout connection (worked example 2); every other step needs the
+`integrations` pair alone.
 
 Do not use it when the user can sign in to the provider themselves: they connect it in the app at
 `https://{tenant}.sku.io/v2/integrations`, which takes a minute and emails nobody.
@@ -19,7 +19,8 @@ Do not use it when the user can sign in to the provider themselves: they connect
   from the merchant's account, at once. It cannot be unsent; revoking only stops the link working.
 - **A link that is a credential.** Anyone holding the `url` can run the consent for that connection
   until it is used, revoked or expired. Treat it like a password.
-- **One link per connection.** Creating a second link for the same target revokes the first.
+- **One open link per target.** Creating a second link for the same target revokes the first
+  (the exact rule is under Guardrails).
 
 ## Step 1 — Ask what the link can do: `supported`
 
@@ -177,7 +178,8 @@ in "Handling the link" below.
   ("That connection does not belong to this integration."), `setup.<key>` for a missing or refused
   setup value (a taken connection name, a shop domain that does not exist), and `integration_id`
   with "<Integration> cannot be connected with an authorization link." when the target is not
-  supported. Fix the named field; never resubmit the same body. See
+  supported, and `context` / `context.type` when a context is refused (worked example 2). Fix the
+  named field; never resubmit the same body. See
   [`shared/errors.md`](../../../shared/errors.md).
 - **`403`** → with a `required_scope` field the token lacks `integrations:write`. Without one, the
   user lacks the integration's `required_permission` from Step 1: name that permission to them.
@@ -303,20 +305,44 @@ memory or soften it: the owner will read the same list on the page.
    `integration_instance_id: 27`. Report that the shop "Acme Outdoor US" is connected and ask the
    user to confirm that is the right shop.
 
-## Worked example 2 — the Square account that pays out a WooCommerce store belongs to someone else
+## Worked example 2 — the processor account that pays out a WooCommerce store belongs to someone else
 
 *"Our WooCommerce store takes cards through Square, but the Square account is the owner's. We want
 payouts booked from it. Her email is dana@mainstreetcoffee.example."*
 
-The store needs a Square connection that only reads payments and payouts. Square links authorize an
-existing connection only, so the order is: create the connection, send the link for it, then make
-sure the store reads its payouts through it.
+A WooCommerce store reads its Square or Stripe payouts through a connection of that processor.
+When someone else owns the processor account, send the link with a **`context`** naming the store:
+
+```json
+"context": { "type": "woocommerce_payout_connection", "integration_instance_id": 14, "provider": "square" }
+```
+
+`integration_instance_id` here is the **WooCommerce store's** connection id, and `provider` is
+`square` or `stripe`. When the owner approves, SKU.io itself sets the store's
+`payout_connections.<provider>` to the connection they authorized, exactly as picking it on the
+store's Finance settings would. Nobody has to sign in to finish it.
+
+A link with this context changes the store's accounting settings later, so creating it needs more
+than a plain link: the `integrations.update` permission and the `accounting:write` scope on the
+token, besides `integrations:write`. This example uses all four scopes: `integrations:read`,
+`integrations:write`, `accounting:read`, `accounting:write`. Without them the create is a `422` on
+`context` ("Linking a payout connection to a store needs permission to update integrations and, for
+an API token, the accounting write scope.").
+
+### Square: two calls (create the connection, then the link)
+
+Square links authorize an existing connection only, so a payments-only Square connection is
+created first.
 
 1. **Find the store.** `GET /api/integrations?filter[name]=WooCommerce` → the store's connection,
    say `id: 14`. With several stores, ask which.
-2. **Read the store's current settings.** `GET /api/woo-commerce/14/finance-settings` (scope
-   `accounting:read`). If `data.payout_connections.square` already holds an id, a Square connection
-   is linked: work with that one (go to step 4 with its id) instead of creating a second.
+2. **Read the store's current settings.** `GET /api/woo-commerce/14/finance-settings`.
+   - `data.payout_connections.square` already holds an id → a Square connection is linked. Stop
+     and ask: replacing a store's payout source is the user's decision.
+   - `data.payout_connection_links.square` is not `null` → a link for this store is already open
+     (it shows `id`, `status`, `recipient_name`, `recipient_email`, `sent_at`, `opened_at`,
+     `expires_at`, `last_error_label`, and the Square connection as `integration_instance_id`).
+     Tell the user who it went to and when; resend that one (Step 6) rather than starting again.
 3. **Create the payments-only Square connection** (permission `integrations.create`). Ask the user
    for the name and confirm before posting; this creates a connection but emails nobody.
 
@@ -334,32 +360,97 @@ sure the store reads its payouts through it.
 4. **Ask what a link for that connection will show.**
    `GET /api/integration-authorization-links/supported?integration_instance_id=58` → the Square
    row with `supported: true`, the `owner_hint`, and the `permission_summary` for this connection.
-   Use that list in the confirmation; do not describe the access yourself.
-5. **Confirm, then send** (Steps 4 and 5): `integration_id` from that row,
-   `integration_instance_id: 58`, Dana's name and email, a note such as "Please let SKU.io read the
-   Square payouts for Main Street Coffee so we can book them in the accounts.", `send_email: true`.
-6. **After it completes** (`status: "completed"` on the link):
-   - `GET /api/square/instances/58` → `is_authorized: true`. Ask the user to confirm
-     `connected_account_label` on the link is the store's Square account.
-   - `GET /api/woo-commerce/14/finance-settings` → `data.payout_connections.square`. If it is
-     `58`, the store reads its Square payouts through the new connection and you are done.
-   - If it is still `null`, link it, after telling the user what you are about to change (scope
-     `accounting:write`, permission `integrations.update`):
+   A payments-only connection asks Square for less than a sales channel, and the list says so:
+   reading the business profile and locations, payments and refunds, and payouts. Use the list as
+   returned in the confirmation.
+5. **Confirm, then send** (Steps 4 and 5). Add one line to the confirmation block: "When Dana
+   approves, this Square account becomes the payout source of <store name>." Then:
 
-     ```bash
-     curl -sS -X PUT "https://$SKU_TENANT.sku.io/api/woo-commerce/14/finance-settings" \
-       -H "Authorization: Bearer $SKU_PAT" \
-       -H "Content-Type: application/json" -H "Accept: application/json" \
-       -d '{ "payout_connections": { "square": 58 } }'
-     ```
+   ```bash
+   curl -sS -X POST "https://$SKU_TENANT.sku.io/api/integration-authorization-links" \
+     -H "Authorization: Bearer $SKU_PAT" \
+     -H "Content-Type: application/json" -H "Accept: application/json" \
+     -d '{
+       "integration_id": 31,
+       "integration_instance_id": 58,
+       "recipient_name": "Dana Ortiz",
+       "recipient_email": "dana@mainstreetcoffee.example",
+       "note": "Please let SKU.io read the Square payouts for Main Street Coffee so we can book them in the accounts.",
+       "expires_in": "7d",
+       "send_email": true,
+       "context": { "type": "woocommerce_payout_connection", "integration_instance_id": 14, "provider": "square" }
+     }'
+   ```
 
-     Send only `payout_connections.square`: nothing else in the store's finance settings changes.
-     Then read the settings again and confirm `payout_connections.square` is `58`.
-   - If it holds a **different** id, stop and ask. Another Square connection is already the
-     store's payout source and replacing it is the user's decision.
+   The same body is [`examples/request-woocommerce-square-payouts.json`](./examples/request-woocommerce-square-payouts.json).
+   `integration_id` is Square's, from step 4; the two `integration_instance_id`s differ on purpose
+   (top level: the Square connection, `58`; inside `context`: the store, `14`).
 
-This links the connection only. Whether the store books revenue per payout
-(`accounting_sync_mode`, `payout_processors`, the start date and the deposit accounts) is a
+### Stripe: one call
+
+Stripe links can create the connection, so there is nothing to create first. Leave the top-level
+`integration_instance_id` out, name the new connection in `setup`, and send the same context with
+`provider: "stripe"`:
+
+```bash
+curl -sS -X POST "https://$SKU_TENANT.sku.io/api/integration-authorization-links" \
+  -H "Authorization: Bearer $SKU_PAT" \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{
+    "integration_id": 9,
+    "recipient_name": "Dana Ortiz",
+    "recipient_email": "dana@mainstreetcoffee.example",
+    "note": "Please let SKU.io read the Stripe payouts for Main Street Coffee so we can book them in the accounts.",
+    "expires_in": "7d",
+    "send_email": true,
+    "setup": { "name": "Stripe payouts (Main Street Coffee)" },
+    "context": { "type": "woocommerce_payout_connection", "integration_instance_id": 14, "provider": "stripe" }
+  }'
+```
+
+Before it, do steps 1 and 2 above reading the `stripe` entries, take `integration_id` and the
+permission list from the Stripe row of the plain `supported` call, and confirm with the user
+(Step 4) as for Square. The same body is
+[`examples/request-woocommerce-stripe-payouts.json`](./examples/request-woocommerce-stripe-payouts.json).
+
+### Check it worked (both processors)
+
+Read the store's settings again: `GET /api/woo-commerce/14/finance-settings`.
+
+| What you see | Meaning | What to do |
+| --- | --- | --- |
+| `payout_connection_links.<provider>` holds the link, `payout_connections.<provider>` is `null` | Still waiting on the owner. `status`, `opened_at` and `last_error_label` say how far they got. | Nothing, or resend if the user asks. |
+| `payout_connection_links.<provider>` is `null` **and** `payout_connections.<provider>` holds a connection id | The owner approved and the store now reads that processor's payouts through the connection. | Read the link (`GET /api/integration-authorization-links/{id}`), report `connected_account_label`, and have the user confirm it is the store's account. Done. |
+| Both are `null` | The link is no longer open and nothing was attached. | Read the link by id. `expired` or `revoked`: offer a new one. `completed`: see below. |
+
+`payout_connection_links` never carries the link's URL; read that from the link itself, under the
+rules in "Handling the link".
+
+A link that is `completed` while `payout_connections.<provider>` is still `null` was authorized but
+not attached. On a live account the usual reason is a **test-mode account**: a Square sandbox or a
+Stripe test-mode connection is never attached to a live store. Tell the user; the owner has to
+authorize the live account, through a new link.
+
+**A shared account stays held.** If the account the owner authorized already pays out another
+WooCommerce store, the connection is attached but nobody books that account's payouts until one
+store is chosen as its owner. It shows in the settings as an entry in `shared_accounts`
+(`provider`, `account_id`, `instance_ids`, `owner_instance_id: null`). Show the user the stores in
+`instance_ids` and ask which one books the account. This is the one case where you write the
+settings yourself, after their answer (scope `accounting:write`, permission `integrations.update`):
+
+```bash
+curl -sS -X PUT "https://$SKU_TENANT.sku.io/api/woo-commerce/14/finance-settings" \
+  -H "Authorization: Bearer $SKU_PAT" \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{ "shared_account_owner": { "square:MLKV1XY23ABCD": 14 } }'
+```
+
+The key is `<provider>:<account_id>` from `shared_accounts`, the value one of its `instance_ids`.
+Send only that field; nothing else in the store's finance settings changes. Never set
+`payout_connections` by hand to finish a link: if the link did not attach it, find out why.
+
+Attaching the connection does not turn payout booking on. Whether the store books revenue per
+payout (`accounting_sync_mode`, `payout_processors`, the start date and the deposit accounts) is a
 separate accounting choice: report what the settings say and leave them alone unless asked.
 
 ## Guardrails
@@ -368,10 +459,12 @@ separate accounting choice: report what the settings say and leave them alone un
   Show the recipient, integration, connection, expiry and note first (Step 4) and wait for an
   explicit yes. Always offer the no-email option.
 - **Never invent an email address,** a connection id, an `integration_id` or a `setup` value. Ask.
-- **One open link per target.** A new link for the same connection revokes the open one
-  (`superseded`), whatever its recipient. For a new connection the target is the integration plus
-  the same `setup` values. Authorizing the connection inside SKU.io revokes its open links too
-  (`connected_in_app`). Look before you create (Step 2).
+- **One open link per target.** A new link for an existing connection revokes that connection's
+  open link (`superseded`), whatever its recipient or context. A new-connection link is revoked
+  only by another for the same integration with the same `setup` values **and** the same `context`,
+  so links for two different stores, or a plain link and a store's payout link, stay open side by
+  side. Authorizing the connection inside SKU.io revokes its open links too (`connected_in_app`).
+  Look before you create (Step 2).
 - **The link is a credential.** Keep it out of shared channels, logs, files and summaries; refer to
   links by `id`. Revoke on any doubt.
 - **Not idempotent.** A retried create makes a second link and revokes the first, and with
@@ -379,8 +472,11 @@ separate accounting choice: report what the settings say and leave them alone un
   doing anything.
 - **Check who connected.** A completed link proves someone approved, not that it was the right
   account. Report `connected_account_label` and have the user confirm it.
+- **A context changes accounting settings.** A link with a `context` attaches the authorized
+  account to a store's payouts with no further click. Name the store in the confirmation, and send
+  a context only when the user asked for that store's payouts.
 - **Stay in scope.** This skill does not disconnect or delete a connection, change what an
-  integration syncs, or edit the email template. Point the user to
+  integration syncs, switch a store to payout booking, or edit the email template. Point the user to
   `https://{tenant}.sku.io/v2/integrations` for those.
 - **Respect `429`.** Resend is limited to 20 requests an hour. Back off for `Retry-After` and tell
   the user; do not create a new link to get around it.

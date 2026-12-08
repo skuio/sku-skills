@@ -65,7 +65,7 @@
     },
     {
       "name": "create_authorization_link",
-      "description": "Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled. Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded). (POST /api/integration-authorization-links)",
+      "description": "Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled. Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. (POST /api/integration-authorization-links)",
       "parameters": {
         "type": "OBJECT",
         "properties": {
@@ -100,6 +100,10 @@
           "setup": {
             "type": "OBJECT",
             "description": "Integration-specific values for a NEW connection, keyed by each setup_schema key from list-supported-integrations (e.g. {\"region\": \"US\"}, {\"shop_domain\": \"example.myshopify.com\", \"name\": \"Shopify\", \"store_id\": 1}). Unknown keys are dropped; a missing required key is a 422 on setup.<key>."
+          },
+          "context": {
+            "type": "OBJECT",
+            "description": "What the link is for beyond its connection. One type exists: {\"type\": \"woocommerce_payout_connection\", \"integration_instance_id\": <WooCommerce store's connection id>, \"provider\": \"square\" or \"stripe\"}. On completion SKU.io sets that store's payout_connections.<provider> to the authorized connection. The link must be for that processor's integration; needs the integrations.update permission and the accounting:write scope. Refusals are a 422 on context or context.type."
           }
         },
         "required": [
@@ -201,7 +205,7 @@
     },
     {
       "name": "get_woocommerce_finance_settings",
-      "description": "How one WooCommerce store books its revenue. payout_connections is {stripe: id, square: id}: the Stripe and Square connections the store reads payouts through (null = none linked). Also accounting_sync_mode, payout_processors and payout_sync_errors per processor. 404 when the id is not a WooCommerce store. (GET /api/woo-commerce/{integrationInstance}/finance-settings)",
+      "description": "How one WooCommerce store books its revenue. payout_connections is {stripe: id, square: id}: the Stripe and Square connections the store reads payouts through (null = none linked). payout_connection_links is {stripe, square}: the open authorization link sent for each processor, or null (id, status, status_label, integration_instance_id, recipient_name, recipient_email, sent_at, opened_at, created_at, expires_at, last_error_label; never the url). When the owner approves, the link entry becomes null and payout_connections holds the connection id. shared_accounts lists processor accounts more than one store uses (provider, account_id, instance_ids, owner_instance_id). Also accounting_sync_mode, payout_processors and payout_sync_errors. 404 when the id is not a WooCommerce store. (GET /api/woo-commerce/{integrationInstance}/finance-settings)",
       "parameters": {
         "type": "OBJECT",
         "properties": {
@@ -217,7 +221,7 @@
     },
     {
       "name": "update_woocommerce_finance_settings",
-      "description": "Change a WooCommerce store's finance settings; only the fields sent change. Sending payout_connections {square: id} links that Square connection as the store's Square payout source and leaves the Stripe entry as it was. (PUT /api/woo-commerce/{integrationInstance}/finance-settings)",
+      "description": "Change a WooCommerce store's finance settings; only the fields sent change. Used here only to choose which store books a processor account that several stores share. (PUT /api/woo-commerce/{integrationInstance}/finance-settings)",
       "parameters": {
         "type": "OBJECT",
         "properties": {
@@ -225,9 +229,9 @@
             "type": "INTEGER",
             "description": "The WooCommerce store's connection id."
           },
-          "payout_connections": {
+          "shared_account_owner": {
             "type": "OBJECT",
-            "description": "{\"square\": <Square connection id>} and/or {\"stripe\": <Stripe connection id>}; null unlinks. On production a sandbox Square or test-mode Stripe connection is refused."
+            "description": "{\"<provider>:<account_id>\": <store connection id>}, keyed as in shared_accounts from get-woocommerce-finance-settings, the value one of that account's instance_ids. null clears the choice."
           }
         },
         "required": [
