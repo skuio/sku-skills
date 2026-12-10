@@ -1,0 +1,23 @@
+{
+  "name": "sku-skills",
+  "displayName": "SKU.io Agent Skills",
+  "description": "28 agent skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, plus the SKU.io MCP server (OAuth sign-in).",
+  "version": "0.5.1",
+  "author": {
+    "name": "SKU.io",
+    "url": "https://www.sku.io"
+  },
+  "homepage": "https://www.sku.io/run-inventory-with-ai-agents/",
+  "repository": "https://github.com/skuio/sku-skills",
+  "license": "MIT",
+  "logo": "https://mcp.sku.io/images/logo-new.png",
+  "keywords": [
+    "inventory",
+    "ecommerce",
+    "orders",
+    "purchasing",
+    "agent-skills",
+    "mcp",
+    "sku-io"
+  ]
+}

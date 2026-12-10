@@ -112,6 +112,11 @@ Personal Access Token with the right scopes and confirms the tenant before anyth
 into *Instructions*, and import `action.openapi.json` under *Actions* (auth: API Key → Bearer,
 your SKU.io PAT). For the API/Assistants, pass `tools.json` as your tool definitions.
 
+**Grok Bot and cursor.directory** — `dist/plugin/` is the same skills in the [Open Plugins](https://open-plugins.com)
+layout (`skills/<name>/SKILL.md`, `.cursor-plugin/plugin.json`, and `.mcp.json` naming the hosted
+SKU.io MCP server), which plugin directories read when given this repo's URL. Each `SKILL.md` there
+links to GitHub for its shared docs and examples, since a directory serves it on its own.
+
 **Gemini** — use `system_instructions.md` as your Gem/system instructions and register
 `function_declarations.json` with your function-calling loop.
 
@@ -137,6 +142,7 @@ shared/        cross-cutting reference: auth, api overview, pagination, errors
 schemas/       JSON Schema for skill.yaml
 tools/         build.mjs (canonical → 3 targets) + validate.mjs
 dist/          generated outputs — COMMITTED so skills install without a build; rebuild with npm run build
+               (dist/plugin/ is the Open Plugins copy for plugin directories)
 ```
 
 ## Hit a limit? Send us a PR

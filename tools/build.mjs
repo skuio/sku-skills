@@ -55,6 +55,23 @@ const IMPROVE_FOOTER = [
   '',
 ].join('\n');
 
+// Open Plugins layout (https://open-plugins.com) under dist/plugin/: see the loop below.
+const PLUGIN_DIR = path.join(DIST_DIR, 'plugin');
+const SKILLS_URL = 'https://github.com/skuio/sku-skills/blob/main/skills/';
+const pluginSkillNames = new Set();
+const standaloneSkill = (skill) => {
+  const srcUrl = `${SKILLS_URL}${skill.domain}/${skill.name}/`;
+  let md = urlizeShared(renderClaudeSkill(skill))
+    .replaceAll('](./examples/', `](${srcUrl}examples/`)
+    .replaceAll('](./assets/', `](${srcUrl}assets/`);
+  const bundled = ['examples', 'assets'].filter((d) => fs.existsSync(path.join(skill.dir, d)));
+  if (bundled.length > 0) {
+    md += `\n\n> The ${bundled.map((d) => `\`${d}/\``).join(' and ')} files this skill refers to are at <${srcUrl}>.` +
+      ' Fetch the ones you need from there.\n';
+  }
+  return md;
+};
+
 const catalog = [];
 
 for (const skill of skills) {
@@ -69,6 +86,17 @@ for (const skill of skills) {
   // small scripts. Optional; most skills have none.
   copyDir(path.join(dir, 'assets'), path.join(claudeDir, 'assets'));
   copyDir(SHARED_SRC, path.join(claudeDir, 'shared'));
+
+  // --- Open Plugins: one flat SKILL.md per skill, for plugin directories -------
+  // cursor.directory and the Grok Bot Directory (one shared catalog) read a GitHub repo as
+  // `<plugin dir>/skills/<name>/SKILL.md` and serve each SKILL.md on its own, with nothing beside
+  // it. So this copy links shared/, examples/ and assets/ to GitHub instead of bundling them.
+  if (pluginSkillNames.has(name)) {
+    console.error(`Two skills are named "${name}"; dist/plugin/skills/ needs unique names.`);
+    process.exit(1);
+  }
+  pluginSkillNames.add(name);
+  writeFile(path.join(PLUGIN_DIR, 'skills', name, 'SKILL.md'), standaloneSkill(skill) + IMPROVE_FOOTER);
 
   // --- OpenAI: GPT instructions + importable Action + function tools -------
   const openaiDir = path.join(DIST_DIR, 'openai', domain, name);
@@ -137,6 +165,25 @@ writeFile(path.join(ROOT, '.claude-plugin', 'marketplace.json'), json({
     description: 'Agent skills for the SKU.io API: products, inventory, orders, purchasing, accounting and settings.',
     skills: catalog.map((s) => './' + path.posix.dirname(s.outputs.claude)).sort(),
   }],
+}));
+
+// The Open Plugins manifest for dist/plugin/. A directory finds the plugin by this file's path
+// (`<dir>/.cursor-plugin/plugin.json`) and lists its skills plus the MCP server in .mcp.json, so
+// one "Add" installs both: the hosted server signs in with OAuth, the skills say how to use it.
+writeFile(path.join(PLUGIN_DIR, '.cursor-plugin', 'plugin.json'), json({
+  name: 'sku-skills',
+  displayName: 'SKU.io Agent Skills',
+  description: `${catalog.length} agent skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, plus the SKU.io MCP server (OAuth sign-in).`,
+  version: pkg.version,
+  author: { name: 'SKU.io', url: 'https://www.sku.io' },
+  homepage: 'https://www.sku.io/run-inventory-with-ai-agents/',
+  repository: 'https://github.com/skuio/sku-skills',
+  license: 'MIT',
+  logo: 'https://mcp.sku.io/images/logo-new.png',
+  keywords: ['inventory', 'ecommerce', 'orders', 'purchasing', 'agent-skills', 'mcp', 'sku-io'],
+}));
+writeFile(path.join(PLUGIN_DIR, '.mcp.json'), json({
+  mcpServers: { sku: { url: 'https://mcp.sku.io/mcp' } },
 }));
 
 const byDomain = catalog.reduce((acc, s) => {
