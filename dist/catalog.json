@@ -1,13 +1,13 @@
 {
   "generatedFrom": "skills/",
-  "count": 28,
+  "count": 27,
   "skills": [
     {
       "name": "map-gl-accounts",
       "domain": "accounting",
       "title": "Map GL Accounts to the Chart of Accounts",
-      "version": "1.0.0",
-      "description": "Map SKU.io's accounting roles (sales, COGS, inventory, AR, AP, sales tax and more) to the customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use for the Launch Roadmap's \"Map GL accounts\" step or when journals fail for a missing nominal code mapping.",
+      "version": "1.0.1",
+      "description": "Map SKU.io's accounting roles (sales, COGS, inventory, AR, AP, sales tax and more) to the customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use when setting up accounting, or when journals fail for a missing nominal code mapping.",
       "tagline": "Map SKU.io's GL roles onto the customer's QuickBooks or Xero accounts, with sign-off",
       "scopes": [
         "accounting:read",
@@ -23,8 +23,7 @@
         "quickbooks",
         "xero",
         "mapping",
-        "onboarding",
-        "launch-roadmap"
+        "onboarding"
       ],
       "composes": [],
       "pages": [
@@ -45,8 +44,8 @@
       "name": "map-product-accounts",
       "domain": "accounting",
       "title": "Map Product Accounts with Account Rules",
-      "version": "1.0.0",
-      "description": "Turn a customer's per-product GL spreadsheet into a few SKU.io account rules (by category, brand, supplier or product type), keep true exceptions as product overrides, and save only after explicit approval. Use for the Launch Roadmap's \"Map GL accounts\" step or a product GL sheet.",
+      "version": "1.0.1",
+      "description": "Turn a customer's per-product GL spreadsheet into a few SKU.io account rules (by category, brand, supplier or product type), keep true exceptions as product overrides, and save only after explicit approval. Use for a product GL sheet, or when products need their own accounts.",
       "tagline": "Turn a per-product GL sheet into a few account rules, with sign-off",
       "scopes": [
         "accounting:read",
@@ -62,8 +61,7 @@
         "account-rules",
         "product-accounts",
         "mapping",
-        "onboarding",
-        "launch-roadmap"
+        "onboarding"
       ],
       "composes": [],
       "pages": [
@@ -381,8 +379,8 @@
       "name": "build-boms",
       "domain": "manufacturing",
       "title": "Build Bills of Materials from a Recipe Sheet",
-      "version": "1.0.0",
-      "description": "Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe sheet, after approval. Use for the Launch Roadmap's \"Bills of materials\" step, when onboarding a manufacturer, or when a manufactured product has no recipe. Never edits or deletes an existing BOM.",
+      "version": "1.0.1",
+      "description": "Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe sheet, after approval. Use when onboarding a manufacturer or when a manufactured product has no recipe. Never edits or deletes an existing BOM.",
       "tagline": "Create BOMs for manufactured products from the user's recipe sheet",
       "scopes": [
         "products:read",
@@ -396,8 +394,7 @@
         "recipes",
         "bill-of-materials",
         "components",
-        "onboarding",
-        "launch-roadmap"
+        "onboarding"
       ],
       "composes": [
         "find-product",
@@ -571,52 +568,6 @@
       }
     },
     {
-      "name": "follow-launch-roadmap",
-      "domain": "platform",
-      "title": "Follow the Launch Roadmap",
-      "version": "1.0.0",
-      "description": "Work through an account's SKU.io Launch Roadmap with the user: pick the next unblocked steps, explain each, hand off to the matching skill to do it, and record progress. Use for \"what's next on our launch?\", \"help me with my onboarding steps\", or when the user names a roadmap step.",
-      "tagline": "Pick your next Launch Roadmap steps and work them with the matching skill",
-      "scopes": [
-        "launch_plan:read",
-        "launch_plan:write"
-      ],
-      "operations": 7,
-      "tags": [
-        "platform",
-        "onboarding",
-        "launch-roadmap",
-        "implementation",
-        "go-live",
-        "getting-started",
-        "coaching"
-      ],
-      "composes": [
-        "build-product-catalog",
-        "configure-bundles",
-        "build-boms",
-        "map-supplier-costs",
-        "set-initial-inventory",
-        "create-purchase-order",
-        "create-saved-view",
-        "map-gl-accounts",
-        "sync-sops"
-      ],
-      "pages": [
-        "/getting-started"
-      ],
-      "icon": "mdi-rocket-launch-outline",
-      "mcp": {
-        "tools": [],
-        "prompt": true
-      },
-      "outputs": {
-        "claude": "dist/claude/platform/follow-launch-roadmap/SKILL.md",
-        "openai": "dist/openai/platform/follow-launch-roadmap/",
-        "gemini": "dist/gemini/platform/follow-launch-roadmap/"
-      }
-    },
-    {
       "name": "sync-sops",
       "domain": "platform",
       "title": "Sync your SOPs with SKU.io changes",
@@ -699,8 +650,8 @@
       "name": "configure-bundles",
       "domain": "products",
       "title": "Configure Bundles and Kits",
-      "version": "1.0.0",
-      "description": "Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use for the Launch Roadmap's \"Configure kits & bundles\" step, after importing multi-pack or set listings, or when kits or bundles show no components.",
+      "version": "1.0.1",
+      "description": "Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use when onboarding, after importing multi-pack or set listings, or when kits or bundles show no components.",
       "tagline": "Turn bundle and kit listings into products with real components",
       "scopes": [
         "products:read",
@@ -714,7 +665,6 @@
         "components",
         "recipes",
         "onboarding",
-        "launch-roadmap",
         "catalog"
       ],
       "composes": [
@@ -863,8 +813,8 @@
       "name": "map-supplier-costs",
       "domain": "products",
       "title": "Map Supplier Costs onto Reorderable Products",
-      "version": "1.0.0",
-      "description": "Fill in missing supplier costs for reorderable products from the user's supplier price lists or past purchase orders, after approval. Use for the Launch Roadmap's \"Supplier costs\" step or products with no supplier pricing. For a new price file on products that have costs, use update-catalog-pricing.",
+      "version": "1.0.1",
+      "description": "Fill in missing supplier costs for reorderable products from the user's supplier price lists or past purchase orders, after approval. Use when onboarding, or for products with no supplier pricing. For a new price file on products that have costs, use update-catalog-pricing.",
       "tagline": "Fill missing supplier costs from price lists or past purchase orders",
       "scopes": [
         "products:read",
@@ -879,8 +829,7 @@
         "supplier-pricing",
         "costs",
         "wholesale",
-        "onboarding",
-        "launch-roadmap"
+        "onboarding"
       ],
       "composes": [
         "update-catalog-pricing",

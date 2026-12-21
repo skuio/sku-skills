@@ -1,16 +1,15 @@
 # Map GL Accounts to the Chart of Accounts
 
-_Map SKU.io's accounting roles (sales, COGS, inventory, AR, AP, sales tax and more) to the customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use for the Launch Roadmap's "Map GL accounts" step or when journals fail for a missing nominal code mapping._
+_Map SKU.io's accounting roles (sales, COGS, inventory, AR, AP, sales tax and more) to the customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use when setting up accounting, or when journals fail for a missing nominal code mapping._
 
 Use this skill to connect SKU.io's **accounting roles** to the customer's own **chart of accounts**.
 Every journal SKU.io posts (a sale, a shipment's cost, a receipt, a supplier bill) debits and
 credits accounts it looks up in this mapping. Map `cogs` to the wrong account and every sale from
 today on books its cost there, and the error reaches QuickBooks or Xero.
 
-It is the agent lane for the Launch Roadmap step **Map GL accounts**. SKU.io marks that step done on
-its own when these eight roles are mapped: `sales_orders`, `shipping_sales_orders`, `cogs`,
+The mapping is complete when these eight roles are mapped: `sales_orders`, `shipping_sales_orders`, `cogs`,
 `inventory_control`, `accrued_purchases`, `accounts_receivable`, `accounts_payable`, `sales_tax`.
-Nothing you say makes it done; the data does.
+Check the saved mapping before you call it done.
 
 > **This is finance work. Treat it that way.** You propose; a person who owns the books approves.
 > Recommend that the bookkeeper or accountant reviews the table before anything is saved. Never
@@ -117,7 +116,6 @@ and the accounts that seemed to be missing.
 Ask plainly: "Shall I save these N mappings exactly as shown?" Accept edits, re-show the changed
 table, and ask again. Silence, "looks fine probably" or approval of a *different* table is not
 approval. If the user wants their bookkeeper to look first, stop here and leave the table with them.
-The roadmap step will wait.
 
 ## Step 5 — Save only the approved keys
 
@@ -150,9 +148,8 @@ curl -sS -X PUT "https://$SKU_TENANT.sku.io/api/v2/settings/nominal-code-mapping
   review if it hasn't happened.
 - Link: `https://{tenant}.sku.io/v2/ledger?tab=settings` (Nominal Code Mappings).
 
-Working a Launch Roadmap step? Hand this summary to `follow-launch-roadmap` to post as the step's
-progress comment. The roadmap's next finance steps, **Map tax rates** and **Reconcile a test batch**,
-are for people, and the test batch is a sign-off, which no agent can give.
+The next finance steps, mapping tax rates and reconciling a test batch against the books, are for
+people. The test batch is a sign-off, which no agent can give.
 
 ## Connected through the SKU.io MCP server?
 

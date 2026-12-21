@@ -1,11 +1,10 @@
 # Configure Bundles and Kits
 
-_Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use for the Launch Roadmap's "Configure kits & bundles" step, after importing multi-pack or set listings, or when kits or bundles show no components._
+_Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use when onboarding, after importing multi-pack or set listings, or when kits or bundles show no components._
 
 Use this skill to give every **bundle** and **kit** in SKU.io its components, so that selling one
-draws down (or assembles from) the right parts. It is the agent lane for the Launch Roadmap step
-**Configure kits & bundles**: SKU.io marks that step done on its own when every active bundle and
-kit has at least one component. Nothing you say makes it done; the data does.
+draws down (or assembles from) the right parts. You're done when every
+active bundle and kit has at least one component.
 
 The pipeline:
 
@@ -61,7 +60,7 @@ curl -sS "https://$SKU_TENANT.sku.io/api/v2/products/bundle-workshop?filter[stat
 #     "current_page": 1, "last_page": 1, ... }
 ```
 
-Iterate `page` to `last_page`. Archived products are already excluded, matching the roadmap check.
+Iterate `page` to `last_page`. Archived products are already excluded.
 
 **Standard products that look like packs or sets** — listings imported from a channel often arrive
 as `standard` even when they are really a 2-pack or a gift set. Ask SKU.io's own pattern detector:
@@ -114,8 +113,7 @@ matrix parent can't be a component.
 - Named, not SKU'd: `GET /api/v2/products?filter[search]=conditioner 250&filter[type]=standard,kit`.
   More than one plausible match → ask; never pick by best guess. (`find-product` covers the harder
   cases.)
-- **Not found** → the part isn't in the catalog yet. That is the Launch Roadmap's "Create
-  component-only products" step. Don't invent a product to satisfy a recipe: hold the row out, and
+- **Not found** → the part isn't in the catalog yet. Don't invent a product to satisfy a recipe: hold the row out, and
   offer to create the missing parts properly with `build-product-catalog` before coming back.
 
 Also check each recipe for the API's own rules, so the write doesn't fail halfway:
@@ -205,9 +203,6 @@ person in the Bundle Workshop, not a retry.
 - Report: **configured** (product, components), **converted**, **skipped as already configured**,
   **held out** (component not found, needs the user), **failed** (with the API's message). Give the
   user the link to check the result: `https://{tenant}.sku.io/v2/products/bundle-workshop`.
-
-If you're working a Launch Roadmap step, hand this summary to `follow-launch-roadmap` to post as the
-step's progress comment.
 
 ## Connected through the SKU.io MCP server?
 

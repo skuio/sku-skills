@@ -1,14 +1,14 @@
 name: map-gl-accounts
 title: Map GL Accounts to the Chart of Accounts
 domain: accounting
-version: 1.0.0
+version: 1.0.1
 description: >-
   Map SKU.io's accounting roles (sales, COGS, inventory, AR, AP, sales tax and more) to the
-  customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use for
-  the Launch Roadmap's "Map GL accounts" step or when journals fail for a missing nominal code
+  customer's QuickBooks Online or Xero accounts, and save only after explicit approval. Use when
+  setting up accounting, or when journals fail for a missing nominal code
   mapping.
 tagline: Map SKU.io's GL roles onto the customer's QuickBooks or Xero accounts, with sign-off
-tags: [accounting, gl, nominal-codes, chart-of-accounts, quickbooks, xero, mapping, onboarding, launch-roadmap]
+tags: [accounting, gl, nominal-codes, chart-of-accounts, quickbooks, xero, mapping, onboarding]
 maintainers: [kmizzi]
 pages:
   - /ledger

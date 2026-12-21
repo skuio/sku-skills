@@ -27,7 +27,6 @@
         "./dist/claude/platform/connect-to-sku",
         "./dist/claude/platform/create-saved-view",
         "./dist/claude/platform/create-workflow",
-        "./dist/claude/platform/follow-launch-roadmap",
         "./dist/claude/platform/sync-sops",
         "./dist/claude/products/build-product-catalog",
         "./dist/claude/products/configure-bundles",

@@ -1,14 +1,13 @@
 name: build-boms
 title: Build Bills of Materials from a Recipe Sheet
 domain: manufacturing
-version: 1.0.0
+version: 1.0.1
 description: >-
   Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe
-  sheet, after approval. Use for the Launch Roadmap's "Bills of materials" step, when onboarding a
-  manufacturer, or when a manufactured product has no recipe. Never edits or deletes an existing
+  sheet, after approval. Use when onboarding a manufacturer or when a manufactured product has no recipe. Never edits or deletes an existing
   BOM.
 tagline: Create BOMs for manufactured products from the user's recipe sheet
-tags: [manufacturing, bom, recipes, bill-of-materials, components, onboarding, launch-roadmap]
+tags: [manufacturing, bom, recipes, bill-of-materials, components, onboarding]
 maintainers: [kmizzi]
 composes: [find-product, build-product-catalog]
 pages:
@@ -23,8 +22,8 @@ api:
       method: GET
       path: /api/v2/products
       summary: >-
-        List or search products. With filter[type]=manufactured it returns the population the
-        Launch Roadmap checks (skip rows with a non-null archived_at). With filter[search] it finds
+        List or search products. With filter[type]=manufactured it returns the products
+        that need a BOM (skip rows with a non-null archived_at). With filter[search] it finds
         an ingredient the sheet names instead of giving its SKU. BOM lines accept only products
         that carry stock (standard, kit, blemished, manufactured).
       parameters:
@@ -179,7 +178,7 @@ api:
             The recipe. Each { product_id (required), quantity (required, >= 0), uom_id (optional
             — defaults to the product's stock unit; must be enabled on the product),
             expected_scrap_percent (0–100), consumption_method, is_optional, notes, sort_order }.
-            The roadmap counts a BOM only when it has at least one component line.
+            A BOM needs at least one component line to be usable.
     - id: get-bom
       method: GET
       path: /api/manufacturing/boms/{bom}

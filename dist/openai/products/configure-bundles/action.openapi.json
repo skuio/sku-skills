@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SKU.io — Configure Bundles and Kits",
-    "description": "Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use for the Launch Roadmap's \"Configure kits & bundles\" step, after importing multi-pack or set listings, or when kits or bundles show no components.",
-    "version": "1.0.0"
+    "description": "Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use when onboarding, after importing multi-pack or set listings, or when kits or bundles show no components.",
+    "version": "1.0.1"
   },
   "servers": [
     {

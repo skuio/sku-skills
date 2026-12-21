@@ -3,7 +3,7 @@
     "type": "function",
     "function": {
       "name": "list_products",
-      "description": "List or search products. With filter[type]=manufactured it returns the population the Launch Roadmap checks (skip rows with a non-null archived_at). With filter[search] it finds an ingredient the sheet names instead of giving its SKU. BOM lines accept only products that carry stock (standard, kit, blemished, manufactured). (GET /api/v2/products)",
+      "description": "List or search products. With filter[type]=manufactured it returns the products that need a BOM (skip rows with a non-null archived_at). With filter[search] it finds an ingredient the sheet names instead of giving its SKU. BOM lines accept only products that carry stock (standard, kit, blemished, manufactured). (GET /api/v2/products)",
       "parameters": {
         "type": "object",
         "properties": {
@@ -163,7 +163,7 @@
           },
           "component_lines": {
             "type": "array",
-            "description": "The recipe. Each { product_id (required), quantity (required, >= 0), uom_id (optional — defaults to the product's stock unit; must be enabled on the product), expected_scrap_percent (0–100), consumption_method, is_optional, notes, sort_order }. The roadmap counts a BOM only when it has at least one component line.",
+            "description": "The recipe. Each { product_id (required), quantity (required, >= 0), uom_id (optional — defaults to the product's stock unit; must be enabled on the product), expected_scrap_percent (0–100), consumption_method, is_optional, notes, sort_order }. A BOM needs at least one component line to be usable.",
             "items": {
               "type": "string"
             }
