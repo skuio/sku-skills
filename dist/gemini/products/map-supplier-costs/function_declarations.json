@@ -16,7 +16,7 @@
         "properties": {
           "filter[type]": {
             "type": "STRING",
-            "description": "Comma-separated types. The roadmap counts standard,kit,manufactured,blemished."
+            "description": "Comma-separated types. Reorderable types are standard,kit,manufactured,blemished."
           },
           "filter[supplier_price.is_empty]": {
             "type": "STRING",

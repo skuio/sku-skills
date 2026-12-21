@@ -1,14 +1,13 @@
 # Build Bills of Materials from a Recipe Sheet
 
-_Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe sheet, after approval. Use for the Launch Roadmap's "Bills of materials" step, when onboarding a manufacturer, or when a manufactured product has no recipe. Never edits or deletes an existing BOM._
+_Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe sheet, after approval. Use when onboarding a manufacturer or when a manufactured product has no recipe. Never edits or deletes an existing BOM._
 
 Use this skill to create **bills of materials** (BOMs, recipes) for products the business makes,
 from the recipe sheet it already keeps. A BOM says what one batch of a finished product consumes,
 so manufacturing orders can issue materials, cost the output, and tell purchasing what to reorder.
 
-It is the agent lane for the Launch Roadmap step **Bills of materials**. SKU.io marks that step done
-on its own when **every active manufactured product has a non-archived BOM with at least one
-component line**. Nothing you say makes it done; the data does.
+You're done when **every active manufactured product has a non-archived BOM with at least one
+component line**.
 
 The pipeline:
 
@@ -86,8 +85,7 @@ Things to settle with the user rather than assume:
 - Exact SKU: `GET /api/products/by-sku?sku=RAW-FLOUR-25KG`.
 - Named only: `GET /api/v2/products?filter[search]=bread flour&filter[type]=standard,manufactured`.
   More than one plausible match → ask. (`find-product` covers the harder cases.)
-- **Not found** → the raw material isn't in the catalog. That's the Launch Roadmap's "Create
-  component-only products" step. Don't invent it: hold the BOM out and offer to create the missing
+- **Not found** → the raw material isn't in the catalog. Don't invent it: hold the BOM out and offer to create the missing
   materials with `build-product-catalog` first.
 - **Wrong type** → BOM lines only accept products that carry stock: `standard`, `kit`,
   `blemished`, `manufactured`. A `bundle` or `matrix` parent is rejected (`422`). An intermediate
@@ -158,8 +156,8 @@ curl -sS -X POST "https://$SKU_TENANT.sku.io/api/manufacturing/boms" \
 
 Field notes:
 
-- **`status: "draft"`.** A person reviews and activates the recipe in the app. The roadmap counts a
-  draft BOM as long as it has component lines, so the step still completes. (Over MCP, omit
+- **`status: "draft"`.** A person reviews and activates the recipe in the app. A draft
+  with component lines counts toward the finish check above. (Over MCP, omit
   `status`; see below.)
 - `output_lines` is optional. Leave it out and SKU.io adds the primary output (`product_id` × 1),
   meaning the component quantities are **per unit**. Send it, as above, when the sheet is per batch.
@@ -191,9 +189,7 @@ After each batch of ≤25, post a progress line (created / failed / remaining).
   **held out** with the reason, **failed** with the API message, and what the user still has to do
   (activate the drafts, enable a unit, create missing materials).
 
-Working a Launch Roadmap step? Hand this summary to `follow-launch-roadmap` to post as the step's
-progress comment. The next roadmap step, **Count raw materials**, needs every BOM component on a
-counted stock take.
+Next, count the raw materials: every BOM component needs a counted stock take before it's used.
 
 ## Connected through the SKU.io MCP server?
 
@@ -229,7 +225,7 @@ If this skill gives no link for what you made, report its id and where to find i
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| `GET` | `/api/v2/products` | List or search products. With filter[type]=manufactured it returns the population the Launch Roadmap checks (skip rows with a non-null archived_at). With filter[search] it finds an ingredient the sheet names instead of giving its SKU. BOM lines accept only products that carry stock (standard, kit, blemished, manufactured). |
+| `GET` | `/api/v2/products` | List or search products. With filter[type]=manufactured it returns the products that need a BOM (skip rows with a non-null archived_at). With filter[search] it finds an ingredient the sheet names instead of giving its SKU. BOM lines accept only products that carry stock (standard, kit, blemished, manufactured). |
 | `GET` | `/api/manufacturing/boms` | List BOMs with product_id, status, version_number, component_lines_count and archived_at. Archived BOMs are excluded unless filter[archived]=all. |
 | `GET` | `/api/products/by-sku` | Resolve an ingredient or part SKU from the recipe sheet to its product id and type. |
 | `GET` | `/api/manufacturing/units-of-measure` | The account's units of measure (id, name, code, type). Use to map the sheet's units ("kg", "ea", "ml") to uom ids. |

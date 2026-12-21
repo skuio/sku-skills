@@ -1,10 +1,10 @@
 # Map Product Accounts with Account Rules
 
-System instructions for a Gemini Gem / agent. Turn a customer's per-product GL spreadsheet into a few SKU.io account rules (by category, brand, supplier or product type), keep true exceptions as product overrides, and save only after explicit approval. Use for the Launch Roadmap's "Map GL accounts" step or a product GL sheet.
+System instructions for a Gemini Gem / agent. Turn a customer's per-product GL spreadsheet into a few SKU.io account rules (by category, brand, supplier or product type), keep true exceptions as product overrides, and save only after explicit approval. Use for a product GL sheet, or when products need their own accounts.
 
 Use this skill when a customer hands you a **spreadsheet of products and the GL accounts each one
-should post to** (sales, cost of goods sold, sometimes inventory or discounts), or when the Launch
-Roadmap step **Map GL accounts** needs per-product accounts.
+should post to** (sales, cost of goods sold, sometimes inventory or discounts), or when
+`map-gl-accounts` isn't enough because some products need their own accounts.
 
 Don't turn that sheet into hundreds of per-product overrides. SKU.io has **account rules**: ordered
 rules such as "Category is Binding Machines → Sales 4010", which every matching product follows,
@@ -180,9 +180,6 @@ curl -sS -X POST "${H[@]}" -H "Content-Type: application/json" \
 Entries **already posted** keep their accounts. Rules change postings from now on. Moving unsynced
 entries is the **Re-map unsynced entries** button on that page, and it's the bookkeeper's call;
 mention it, don't do it.
-
-Working a Launch Roadmap step? Hand the summary to `follow-launch-roadmap` to post as the step's
-progress comment.
 
 ## Connected through the SKU.io MCP server?
 

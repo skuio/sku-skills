@@ -1,13 +1,13 @@
 name: map-product-accounts
 title: Map Product Accounts with Account Rules
 domain: accounting
-version: 1.0.0
+version: 1.0.1
 description: >-
   Turn a customer's per-product GL spreadsheet into a few SKU.io account rules (by category,
   brand, supplier or product type), keep true exceptions as product overrides, and save only after
-  explicit approval. Use for the Launch Roadmap's "Map GL accounts" step or a product GL sheet.
+  explicit approval. Use for a product GL sheet, or when products need their own accounts.
 tagline: Turn a per-product GL sheet into a few account rules, with sign-off
-tags: [accounting, gl, nominal-codes, account-rules, product-accounts, mapping, onboarding, launch-roadmap]
+tags: [accounting, gl, nominal-codes, account-rules, product-accounts, mapping, onboarding]
 maintainers: [kmizzi]
 pages:
   - /ledger

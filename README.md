@@ -63,7 +63,6 @@ One source of truth, three idiomatic outputs. Fix the knowledge in one place; ev
 | `platform` | **connect-to-sku** | Authenticate, verify the token and tenant, and establish scopes before anything else |
 | `platform` | **create-saved-view** | Create and favorite a saved view — columns, filters, sort — on any data table |
 | `platform` | **create-workflow** | Build, validate, publish and test an automation workflow from a node/edge graph |
-| `platform` | **follow-launch-roadmap** | Pick your next Launch Roadmap steps and work them with the matching skill |
 | `platform` | **sync-sops** | Reconcile your internal SOPs against what changed in SKU.io — automatically |
 | `products` | **build-product-catalog** | Import products from a spreadsheet, price list, web page, or pasted text |
 | `products` | **configure-bundles** | Turn bundle and kit listings into products with real components |

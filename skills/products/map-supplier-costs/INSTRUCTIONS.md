@@ -2,11 +2,9 @@ Use this skill to make sure SKU.io knows **what the business pays** for the prod
 A product with no supplier cost can't be put on a purchase order at the right price, shows a
 meaningless margin, and leaves reorder suggestions guessing. This skill fills those gaps.
 
-It is the agent lane for the Launch Roadmap step **Supplier costs**. SKU.io marks that step done on
-its own when **at least 95% of active reorderable products have a non-zero supplier price** on any
+Aim for **at least 95% of active reorderable products to have a non-zero supplier price** on any
 of their supplier links. "Reorderable" means product types `standard`, `kit`, `manufactured` and
-`blemished`, not archived. Bundles are excluded: they're costed from their components. Nothing you
-say makes the step done; the data does.
+`blemished`, not archived. Bundles are excluded: they're costed from their components.
 
 This skill fills **missing** costs. When a supplier sends a *new* price file for products that
 already have costs, that's `update-catalog-pricing` (match, diff, reprice). The two share the same
@@ -162,9 +160,6 @@ Rules for the write:
 - Report: **costed** (product, supplier, cost, source), **from past POs** (listed separately),
   **new supplier links**, **still missing** (with what would close each), **failed** (with the API
   message).
-
-Working a Launch Roadmap step? Hand this summary to `follow-launch-roadmap` to post as the step's
-progress comment.
 
 ## Connected through the SKU.io MCP server?
 
