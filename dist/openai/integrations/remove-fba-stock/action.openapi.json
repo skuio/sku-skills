@@ -149,6 +149,13 @@
                       "type": "string"
                     }
                   },
+                  "manual_orders": {
+                    "type": "array",
+                    "description": "The key of every previewed order with can_send false, so it stays for Seller Central as the person was told, even if it could be sent by now.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "shipping_notes": {
                     "type": "string",
                     "description": "Note printed for the warehouse (max 500)."
@@ -332,7 +339,26 @@
               "description": "The removal order's id."
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "send_attempts": {
+                    "type": "integer",
+                    "description": "The order's send_attempts as read before the person checked. A 409 means it was sent again since, so they have to check again."
+                  }
+                },
+                "required": [
+                  "send_attempts"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   },

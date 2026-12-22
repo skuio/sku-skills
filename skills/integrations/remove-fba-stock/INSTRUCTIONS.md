@@ -25,11 +25,11 @@ listing. Turn every entry of `fba_listings` into lines:
 | `units_to_liquidate` above 0 | Not supported by Amazon's API. Tell the person to create it in Seller Central |
 
 Copy `integration_instance_id`, `fnsku` and `country` from the listing and `product_id` from the
-candidate. Take `reason` from `actions.remove.reason` or `actions.dispose.reason`. Skip products with
+candidate. Take `reason` from the listing's own `actions.remove.reason` or `actions.dispose.reason`. Skip products with
 `already_handled: true`: a removal is already on its way.
 
-Put all the lines in **one** request. SKU.io groups them into one order per Amazon account, country and
-order type. Never send one request per product.
+Put all the lines in **one** request. SKU.io groups them into one order per Amazon account, country,
+order type and reason. Never send one request per product.
 
 `source` says where the choice came from: `removal_candidates` for this list, `inventory_expiry` for
 expiring lots, `recall` for a recall. With `removal_candidates`, SKU.io refuses a product that is no
@@ -55,7 +55,8 @@ Read each order in `data.orders`:
   more than one, ask which country and preview again with `country` set.
 - `lines[].note`: Amazon can remove fewer units than asked. Use the units in the preview and say so.
 - `sellable_quantity` and `unsellable_quantity`: how SKU.io splits the units. Keep them unless the
-  person wants another split, never above `sellable_available` and `unsellable_available`.
+  person wants another split, never above `sellable_available` and `unsellable_available`, nor above `total_available` in all. The two must add
+  up to `quantity`.
 - `can_send: false`: SKU.io can't send this order itself. Tell the person `fallback_reason`; it will have
   to be finished in Seller Central (see below).
 
@@ -89,6 +90,9 @@ curl -s -X POST "https://$SKU_TENANT.sku.io/api/amazon/removal-submissions" \
   }'
 ```
 
+When the preview had orders with `can_send: false`, add `"manual_orders": ["<their key>", …]`. They stay for the
+person to create in Seller Central, as you told them, even if SKU.io could send them by now.
+
 `202` means the orders are recorded and being sent, **not** that Amazon accepted them.
 
 **No answer, a timeout or a 5xx:** send the exact same body with the **same** `request_key`. You get the
@@ -105,7 +109,7 @@ for up to 15 minutes, then report where it stands and stop.
 | `created` | Amazon created the order. Give `removal_order_id` |
 | `partly_created` | Amazon created it without some SKUs. List each line whose `status` is `rejected` with its `error_message` |
 | `failed` | No order was created and the units are free again. Give `error_message` |
-| `confirming` | Amazon's answer was lost or unclear. **The order may exist.** See below |
+| `confirming` | Amazon's answer was lost or unclear, or its report lists only some of the SKUs so far. **The order may exist.** See below |
 | `seller_central` | A person has to finish it in Seller Central. See below |
 | `cancelled` | Nothing was ordered |
 
@@ -116,14 +120,24 @@ SKUs with a new `request_key`. Never repeat the SKUs Amazon accepted.
 arrives. If it can't wait, ask the person to search Seller Central for `removal_order_id`:
 
 - It is there: nothing to do. SKU.io matches it from the report.
-- It isn't there and `can_resend` is true: `POST /{id}/resend`. It reuses the same ID, which Amazon
+- It isn't there and `can_resend` is true (only when Amazon never confirmed receiving it): `POST /{id}/resend`. It reuses the same ID, which Amazon
   refuses if it already has it, so it can't double the order.
-- It isn't there and they no longer want it: `POST /{id}/mark-not-created` frees the units. Only do this
-  when the person says they checked.
+- It isn't there and `can_mark_not_created` is true: `POST /{id}/mark-not-created` with
+  the order's `send_attempts` as you read it before they checked. It frees the units, to order
+  again or not at all. Only do this when the person says they checked. SKU.io never frees them by itself.
+
+**A line with `in_report: false`** on an order that has a `matched_removal_order_id` isn't refused. Amazon's
+report can come with rows missing, so its units stay held until a later report lists it.
+
+**`report_overdue: true`:** the order, or some of its SKUs, still isn't in Amazon's report after 3 days. Ask
+the person to look for it in Seller Central. If it isn't there, `mark-not-created` works here too. It frees
+only the SKUs the report doesn't list.
 
 **`seller_central`:** give the person `seller_central_url`, and when `file_available` is true the file from
 `GET /{id}/file` to upload there. If the reason is the missing Amazon Fulfillment role, they reconnect the
-Amazon account in SKU.io with that role, and then `POST /{id}/resend` sends it.
+Amazon account in SKU.io with that role, and then `POST /{id}/resend` sends it. If the account is switched
+off in SKU.io, they switch it on first. Before you resend or cancel a `seller_central` order, ask whether anyone
+already created it by hand: that order has another ID, so the stock could be ordered twice.
 
 ## Errors
 

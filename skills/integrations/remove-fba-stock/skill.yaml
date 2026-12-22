@@ -105,6 +105,13 @@ api:
           description: >-
             Required for returns. One entry per country with country, warehouse_id and contact_phone
             (only when the warehouse has no phone).
+        - name: manual_orders
+          in: body
+          type: array
+          required: false
+          description: >-
+            The key of every previewed order with can_send false, so it stays for Seller Central as
+            the person was told, even if it could be sent by now.
         - name: shipping_notes
           in: body
           type: string
@@ -194,3 +201,10 @@ api:
           type: integer
           required: true
           description: The removal order's id.
+        - name: send_attempts
+          in: body
+          type: integer
+          required: true
+          description: >-
+            The order's send_attempts as read before the person checked. A 409 means it was sent
+            again since, so they have to check again.
