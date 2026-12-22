@@ -1,0 +1,237 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_removal_candidates",
+      "description": "Products whose stock costs more to keep than to pull, largest saving first, each with its verdict, reason and fba_listings (account, country, FNSKU and units to remove or dispose of). (GET /api/inventory-aging/removal-candidates)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "location_kinds[]": {
+            "type": "string",
+            "description": "Only stock at these kinds of location. Send fba for this task.",
+            "example": "fba"
+          },
+          "horizon_months": {
+            "type": "integer",
+            "description": "Months ahead to weigh storage against pulling now (1-12). Default is the account's setting."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "preview_removal_orders",
+      "description": "The orders some stock would become, with the units Amazon can remove now, any problem per line and the warehouses a return can go to. Records and sends nothing. (POST /api/amazon/removal-submissions/preview)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "removal_candidates, inventory_expiry or recall.",
+            "example": "removal_candidates"
+          },
+          "lines": {
+            "type": "array",
+            "description": "1 to 500 lines, each with product_id, integration_instance_id, fnsku, country, order_type (return or disposal), quantity and reason (aged, expiring, recall, unfulfillable, overstock and others).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ship_to": {
+            "type": "array",
+            "description": "Not needed for a preview.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "thresholds": {
+            "type": "object",
+            "description": "The threshold overrides the candidates were listed with, e.g. horizon_months."
+          }
+        },
+        "required": [
+          "source",
+          "lines"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "place_removal_orders",
+      "description": "Place the orders at Amazon. Takes real stock out of FBA and Amazon charges its fees. Answers 202 with the queued orders; if any line is refused, none is placed. (POST /api/amazon/removal-submissions)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request_key": {
+            "type": "string",
+            "description": "One new unique key per approved removal (max 64). Repeating the same request with the same key returns the same orders instead of placing new ones."
+          },
+          "method": {
+            "type": "string",
+            "description": "amazon (default), or seller_central to prepare the upload file without sending.",
+            "example": "amazon"
+          },
+          "source": {
+            "type": "string",
+            "description": "removal_candidates, inventory_expiry or recall."
+          },
+          "lines": {
+            "type": "array",
+            "description": "The previewed lines without an error, with the preview's sellable_quantity and unsellable_quantity, and quantity as their sum.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ship_to": {
+            "type": "array",
+            "description": "Required for returns. One entry per country with country, warehouse_id and contact_phone (only when the warehouse has no phone).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shipping_notes": {
+            "type": "string",
+            "description": "Note printed for the warehouse (max 500)."
+          },
+          "thresholds": {
+            "type": "object",
+            "description": "The same overrides as the preview."
+          }
+        },
+        "required": [
+          "request_key",
+          "source",
+          "lines"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_removal_orders_placed",
+      "description": "Page through the removal orders placed from SKU.io, newest first, with every SKU's result. (GET /api/amazon/removal-submissions)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "queued, sending, processing, created, partly_created, confirming, failed, seller_central or cancelled."
+          },
+          "needs_attention": {
+            "type": "integer",
+            "description": "Send 1 for only the orders someone should look at."
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "Items per page (default 10, max 100)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_removal_order_placed",
+      "description": "One removal order with its status, each SKU's result and Amazon's reason for any refusal. (GET /api/amazon/removal-submissions/{id})",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The id returned when the order was placed."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "download_removal_order_file",
+      "description": "Amazon's own bulk removal file for the order (tab-separated text), to upload in Seller Central. (GET /api/amazon/removal-submissions/{id}/file)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The removal order's id."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "resend_removal_order",
+      "description": "Send an order again under the same removal order ID. Only while can_resend is true. (POST /api/amazon/removal-submissions/{id}/resend)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The removal order's id."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "cancel_removal_order",
+      "description": "Cancel an order that has not been sent to Amazon. Only while can_cancel is true. (POST /api/amazon/removal-submissions/{id}/cancel)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The removal order's id."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_removal_order_not_created",
+      "description": "Close an unclear order and free its units, after a person confirmed in Seller Central that it does not exist. Only while can_mark_not_created is true. (POST /api/amazon/removal-submissions/{id}/mark-not-created)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The removal order's id."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  }
+]

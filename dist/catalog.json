@@ -1,6 +1,6 @@
 {
   "generatedFrom": "skills/",
-  "count": 27,
+  "count": 28,
   "skills": [
     {
       "name": "map-gl-accounts",
@@ -287,6 +287,40 @@
         "claude": "dist/claude/integrations/post-to-tiktok/SKILL.md",
         "openai": "dist/openai/integrations/post-to-tiktok/",
         "gemini": "dist/gemini/integrations/post-to-tiktok/"
+      }
+    },
+    {
+      "name": "remove-fba-stock",
+      "domain": "integrations",
+      "title": "Remove Stock from Amazon FBA",
+      "version": "1.0.0",
+      "description": "Place Amazon FBA removal orders through SKU.io: find stock that costs more to keep than to pull, preview what Amazon can remove, place return or disposal orders for many SKUs at once, and follow them to Amazon's answer. Use for aged, expiring, recalled or unsellable FBA inventory.",
+      "tagline": "Return or dispose of FBA stock, many SKUs per order",
+      "scopes": [
+        "inventory:read",
+        "integrations:read",
+        "integrations:write"
+      ],
+      "operations": 9,
+      "tags": [
+        "amazon",
+        "fba",
+        "removals",
+        "disposal",
+        "aged-inventory",
+        "recall",
+        "inventory"
+      ],
+      "composes": [],
+      "pages": [
+        "/reports/inventory-aging"
+      ],
+      "icon": "mdi-package-up",
+      "mcp": null,
+      "outputs": {
+        "claude": "dist/claude/integrations/remove-fba-stock/SKILL.md",
+        "openai": "dist/openai/integrations/remove-fba-stock/",
+        "gemini": "dist/gemini/integrations/remove-fba-stock/"
       }
     },
     {
