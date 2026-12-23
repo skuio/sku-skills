@@ -3,7 +3,7 @@
   "info": {
     "title": "SKU.io — Update Catalog Pricing from a Price File",
     "description": "Apply a new price file to existing products: match rows by SKU, supplier SKU, MPN or barcode, show old vs new, confirm, then update supplier costs and/or selling prices. Use when a supplier sends new pricing or a range is repriced. Never creates products (that is build-product-catalog).",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "servers": [
     {
@@ -33,7 +33,7 @@
         },
         "parameters": [
           {
-            "name": "search",
+            "name": "filter[search]",
             "in": "query",
             "required": false,
             "description": "Free-text search over supplier name/company/email.",

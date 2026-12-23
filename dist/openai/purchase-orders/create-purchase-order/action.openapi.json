@@ -3,7 +3,7 @@
   "info": {
     "title": "SKU.io — Create a Purchase Order",
     "description": "Create a purchase order with a supplier from a plain description or a source document (supplier email, order form, demand-plan export): resolve supplier, warehouse, costs and lines, and create it as a draft or open order. Use to reorder stock, including consignment replenishment.",
-    "version": "1.2.0"
+    "version": "1.2.1"
   },
   "servers": [
     {
@@ -33,7 +33,7 @@
         },
         "parameters": [
           {
-            "name": "search",
+            "name": "filter[search]",
             "in": "query",
             "required": false,
             "description": "Search by supplier name, email, or company name. Narrow to a single match before using the id.",
@@ -44,7 +44,7 @@
             }
           },
           {
-            "name": "limit",
+            "name": "per_page",
             "in": "query",
             "required": false,
             "description": "Items per page (default 10).",

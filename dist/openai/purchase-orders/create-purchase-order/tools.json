@@ -7,12 +7,12 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "search": {
+          "filter[search]": {
             "type": "string",
             "description": "Search by supplier name, email, or company name. Narrow to a single match before using the id.",
             "example": "Wizenburg"
           },
-          "limit": {
+          "per_page": {
             "type": "integer",
             "description": "Items per page (default 10)."
           }

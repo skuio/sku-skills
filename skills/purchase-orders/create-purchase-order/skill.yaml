@@ -1,7 +1,7 @@
 name: create-purchase-order
 title: Create a Purchase Order
 domain: purchase-orders
-version: 1.2.0
+version: 1.2.1
 description: >-
   Create a purchase order with a supplier from a plain description or a source document (supplier
   email, order form, demand-plan export): resolve supplier, warehouse, costs and lines, and create
@@ -23,13 +23,13 @@ api:
       path: /api/v2/suppliers
       summary: Find a supplier by name/email to get its id (and its default warehouse and payment term).
       parameters:
-        - name: search
+        - name: filter[search]
           in: query
           type: string
           required: false
           description: Search by supplier name, email, or company name. Narrow to a single match before using the id.
           example: Wizenburg
-        - name: limit
+        - name: per_page
           in: query
           type: integer
           required: false
