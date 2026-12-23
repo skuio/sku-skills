@@ -12,6 +12,7 @@ import {
   renderGeminiFunctions,
   renderMcpManifest,
 } from './lib/render.mjs';
+import { renderClaudePluginReadme } from './lib/plugin-readme.mjs';
 
 const skills = loadAllSkills();
 
@@ -55,6 +56,27 @@ const IMPROVE_FOOTER = [
   '',
 ].join('\n');
 
+// Open Plugins layout (https://open-plugins.com) under dist/plugin/: see the loop below.
+const PLUGIN_DIR = path.join(DIST_DIR, 'plugin');
+const SKILLS_URL = 'https://github.com/skuio/sku-skills/blob/main/skills/';
+const pluginSkillNames = new Set();
+const standaloneSkill = (skill) => {
+  const srcUrl = `${SKILLS_URL}${skill.domain}/${skill.name}/`;
+  let md = urlizeShared(renderClaudeSkill(skill))
+    .replaceAll('](./examples/', `](${srcUrl}examples/`)
+    .replaceAll('](./assets/', `](${srcUrl}assets/`);
+  const bundled = ['examples', 'assets'].filter((d) => fs.existsSync(path.join(skill.dir, d)));
+  if (bundled.length > 0) {
+    md += `\n\n> The ${bundled.map((d) => `\`${d}/\``).join(' and ')} files this skill refers to are at <${srcUrl}>.` +
+      ' Fetch the ones you need from there.\n';
+  }
+  return md;
+};
+
+// Claude plugin directory layout under dist/claude-plugin/: every skill self-contained (shared/,
+// examples/ and assets/ bundled beside its SKILL.md), so nothing has to be fetched from GitHub.
+const CLAUDE_PLUGIN_DIR = path.join(DIST_DIR, 'claude-plugin');
+
 const catalog = [];
 
 for (const skill of skills) {
@@ -69,6 +91,18 @@ for (const skill of skills) {
   // small scripts. Optional; most skills have none.
   copyDir(path.join(dir, 'assets'), path.join(claudeDir, 'assets'));
   copyDir(SHARED_SRC, path.join(claudeDir, 'shared'));
+  copyDir(claudeDir, path.join(CLAUDE_PLUGIN_DIR, 'skills', name));
+
+  // --- Open Plugins: one flat SKILL.md per skill, for plugin directories -------
+  // cursor.directory and the Grok Bot Directory (one shared catalog) read a GitHub repo as
+  // `<plugin dir>/skills/<name>/SKILL.md` and serve each SKILL.md on its own, with nothing beside
+  // it. So this copy links shared/, examples/ and assets/ to GitHub instead of bundling them.
+  if (pluginSkillNames.has(name)) {
+    console.error(`Two skills are named "${name}"; dist/plugin/skills/ needs unique names.`);
+    process.exit(1);
+  }
+  pluginSkillNames.add(name);
+  writeFile(path.join(PLUGIN_DIR, 'skills', name, 'SKILL.md'), standaloneSkill(skill) + IMPROVE_FOOTER);
 
   // --- OpenAI: GPT instructions + importable Action + function tools -------
   const openaiDir = path.join(DIST_DIR, 'openai', domain, name);
@@ -126,18 +160,67 @@ writeFile(path.join(DIST_DIR, 'mcp', 'manifest.json'), json(mcpManifest));
 // `skills/` first — which here holds the SOURCE (skill.yaml), not SKILL.md — and never looks in
 // dist/. So it reported "No valid skills found" even though every skill builds. The manifest
 // declares each built Claude skill directly; it is also a valid Claude Code plugin marketplace,
-// so `/plugin marketplace add skuio/sku-skills` works too. Generated, like everything in dist/.
+// so `/plugin marketplace add skuio/sku-skills` works too. Its source is dist/claude-plugin/, so that
+// install brings the hosted MCP server with the skills. Generated, like everything in dist/.
 writeFile(path.join(ROOT, '.claude-plugin', 'marketplace.json'), json({
   name: 'sku-skills',
   owner: { name: 'SKU.io', url: 'https://www.sku.io' },
   metadata: { description: 'Open-source agent skills for running inventory, orders and purchasing in SKU.io through its API.' },
   plugins: [{
     name: 'sku-skills',
-    source: './',
+    source: './dist/claude-plugin',
     description: 'Agent skills for the SKU.io API: products, inventory, orders, purchasing, accounting and settings.',
-    skills: catalog.map((s) => './' + path.posix.dirname(s.outputs.claude)).sort(),
+    skills: catalog.map((s) => `./skills/${s.name}`).sort(),
   }],
 }));
+
+// The Open Plugins manifest for dist/plugin/. A directory finds the plugin by this file's path
+// (`<dir>/.cursor-plugin/plugin.json`) and lists its skills plus the MCP server in .mcp.json, so
+// one "Add" installs both: the hosted server signs in with OAuth, the skills say how to use it.
+writeFile(path.join(PLUGIN_DIR, '.cursor-plugin', 'plugin.json'), json({
+  name: 'sku-skills',
+  displayName: 'SKU.io Agent Skills',
+  description: `${catalog.length} agent skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, plus the SKU.io MCP server (OAuth sign-in).`,
+  version: pkg.version,
+  author: { name: 'SKU.io', url: 'https://www.sku.io' },
+  homepage: 'https://www.sku.io/run-inventory-with-ai-agents/',
+  repository: 'https://github.com/skuio/sku-skills',
+  license: 'MIT',
+  logo: 'https://mcp.sku.io/images/logo-new.png',
+  keywords: ['inventory', 'ecommerce', 'orders', 'purchasing', 'agent-skills', 'mcp', 'sku-io'],
+}));
+writeFile(path.join(PLUGIN_DIR, '.mcp.json'), json({
+  mcpServers: { sku: { url: 'https://mcp.sku.io/mcp' } },
+}));
+
+// The Claude plugin (claude.ai/directory) under dist/claude-plugin/. The directory reads the folder's
+// own README.md, LICENSE and .claude-plugin/plugin.json, and wants `"type": "http"` on a remote server.
+writeFile(path.join(CLAUDE_PLUGIN_DIR, '.claude-plugin', 'plugin.json'), json({
+  name: 'sku-skills',
+  displayName: 'SKU.io Agent Skills',
+  description: `${catalog.length} skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, with the SKU.io MCP server.`,
+  version: pkg.version,
+  author: { name: 'SKU.io', url: 'https://www.sku.io' },
+  homepage: 'https://www.sku.io/docs/agentic-skills/',
+  privacyPolicyUrl: 'https://www.sku.io/privacy-policy/',
+  repository: 'https://github.com/skuio/sku-skills',
+  license: 'MIT',
+  keywords: ['inventory', 'ecommerce', 'orders', 'purchasing', 'accounting', 'sku-io'],
+}));
+writeFile(path.join(CLAUDE_PLUGIN_DIR, '.mcp.json'), json({
+  mcpServers: { sku: { type: 'http', url: 'https://mcp.sku.io/mcp' } },
+}));
+fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(CLAUDE_PLUGIN_DIR, 'LICENSE'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'data', 'plugin-icon.png'), path.join(CLAUDE_PLUGIN_DIR, '.claude-plugin', 'icon.png'));
+writeFile(path.join(CLAUDE_PLUGIN_DIR, 'README.md'), renderClaudePluginReadme(catalog));
+
+// The directory rejects a plugin over 512 files or with a file of 256 KiB or more. Fail here instead.
+const pluginFiles = fs.readdirSync(CLAUDE_PLUGIN_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+const oversized = pluginFiles.filter((e) => fs.statSync(path.join(e.parentPath, e.name)).size >= 256 * 1024);
+if (pluginFiles.length > 512 || oversized.length > 0) {
+  console.error(`dist/claude-plugin breaks the Claude directory limits: ${pluginFiles.length} files (max 512), over 256 KiB: ${oversized.map((e) => e.name).join(', ') || 'none'}`);
+  process.exit(1);
+}
 
 const byDomain = catalog.reduce((acc, s) => {
   (acc[s.domain] ??= []).push(s);
