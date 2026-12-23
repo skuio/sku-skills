@@ -37,6 +37,7 @@
         "./skills/reconcile-supplier-statement",
         "./skills/record-purchase-invoice",
         "./skills/record-vendor-credit",
+        "./skills/remove-fba-stock",
         "./skills/set-initial-inventory",
         "./skills/sync-sops",
         "./skills/update-catalog-pricing"

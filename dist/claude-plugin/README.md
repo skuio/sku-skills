@@ -1,6 +1,6 @@
 # SKU.io Agent Skills
 
-27 skills that teach Claude how to do real operations work in [SKU.io](https://www.sku.io), an
+28 skills that teach Claude how to do real operations work in [SKU.io](https://www.sku.io), an
 inventory and order management system for e-commerce brands: import a catalog, raise a purchase order,
 record a supplier's invoice, count stock, reconcile a supplier statement. You need a SKU.io account.
 
@@ -86,6 +86,7 @@ limit on what it can do.
 - **manage-amazon-recovery**: Triage, file and follow up on Amazon reimbursement claims
 - **optimize-tiktok-listing-quality**: Diagnose and fix POOR/FAIR TikTok Shop listings toward GOOD, reviewed before it lands
 - **post-to-tiktok**: Upload a product video, post or schedule it on TikTok, and follow it to published
+- **remove-fba-stock**: Return or dispose of FBA stock, many SKUs per order
 
 ### Documents and templates
 

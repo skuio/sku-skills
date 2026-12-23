@@ -1,0 +1,234 @@
+name: remove-fba-stock
+title: Remove Stock from Amazon FBA
+domain: integrations
+version: 1.0.0
+description: >-
+  Place Amazon FBA removal orders through SKU.io: find stock that costs more to keep than to pull,
+  preview what Amazon can remove, place return or disposal orders for many SKUs at once, and follow
+  them to Amazon's answer. Use for aged, expiring, recalled or unsellable FBA inventory.
+tagline: Return or dispose of FBA stock, many SKUs per order
+tags: [amazon, fba, removals, disposal, aged-inventory, recall, inventory]
+maintainers: [kmizzi]
+pages:
+  - /reports/inventory-aging
+icon: mdi-package-up
+auth:
+  scopes: [inventory:read, integrations:read, integrations:write]
+api:
+  base_url: https://{tenant}.sku.io
+  operations:
+    - id: list-removal-candidates
+      method: GET
+      path: /api/inventory-aging/removal-candidates
+      summary: >-
+        Products whose stock costs more to keep than to pull, largest saving first, each with its
+        verdict, reason and fba_listings (account, country, FNSKU and units to remove or dispose of).
+      parameters:
+        - name: location_kinds[]
+          in: query
+          type: string
+          required: false
+          description: Only stock at these kinds of location. Send fba for this task.
+          example: fba
+        - name: horizon_months
+          in: query
+          type: integer
+          required: false
+          description: Months ahead to weigh storage against pulling now (1-12). Default is the account's setting.
+    - id: preview-removal-orders
+      method: POST
+      path: /api/amazon/removal-submissions/preview
+      summary: >-
+        The orders some stock would become, with the units Amazon can remove now, any problem per
+        line and the warehouses a return can go to. Records and sends nothing.
+      parameters:
+        - name: source
+          in: body
+          type: string
+          required: true
+          description: removal_candidates, inventory_expiry or recall.
+          example: removal_candidates
+        - name: lines
+          in: body
+          type: array
+          required: true
+          description: >-
+            1 to 500 lines, each with product_id, integration_instance_id, fnsku, country, order_type
+            (return or disposal), quantity and reason (aged, expiring, recall, unfulfillable, overstock
+            and others). Add lot_number and expiry_date for a lot.
+        - name: ship_to
+          in: body
+          type: array
+          required: false
+          description: Not needed for a preview.
+        - name: thresholds
+          in: body
+          type: object
+          required: false
+          description: The threshold overrides the candidates were listed with, e.g. horizon_months.
+    - id: place-removal-orders
+      method: POST
+      path: /api/amazon/removal-submissions
+      summary: >-
+        Place the orders at Amazon. Takes real stock out of FBA and Amazon charges its fees. Answers
+        202 with the queued orders; if any line is refused, none is placed.
+      parameters:
+        - name: request_key
+          in: body
+          type: string
+          required: true
+          description: >-
+            One new unique key per approved removal (max 64). Repeating the same request with the same
+            key returns the same orders instead of placing new ones.
+        - name: method
+          in: body
+          type: string
+          required: false
+          description: amazon (default), or seller_central to prepare the upload file without sending.
+          example: amazon
+        - name: source
+          in: body
+          type: string
+          required: true
+          description: removal_candidates, inventory_expiry or recall.
+        - name: lines
+          in: body
+          type: array
+          required: true
+          description: >-
+            The previewed lines without an error, with the preview's sellable_quantity and
+            unsellable_quantity, and quantity as their sum.
+        - name: recall_case_id
+          in: body
+          type: integer
+          required: false
+          description: The recall in SKU.io the units are removed for. A closed recall or a drill is refused.
+        - name: ship_to
+          in: body
+          type: array
+          required: false
+          description: >-
+            Required for returns. One entry per country with country, warehouse_id and contact_phone
+            (only when the warehouse has no phone).
+        - name: manual_orders
+          in: body
+          type: array
+          required: false
+          description: >-
+            The key of every previewed order with can_send false, so it stays for Seller Central as
+            the person was told, even if it could be sent by now.
+        - name: shipping_notes
+          in: body
+          type: string
+          required: false
+          description: Note printed for the warehouse (max 500).
+        - name: thresholds
+          in: body
+          type: object
+          required: false
+          description: The same overrides as the preview.
+    - id: list-removal-orders-placed
+      method: GET
+      path: /api/amazon/removal-submissions
+      summary: Page through the removal orders placed from SKU.io, newest first, with every SKU's result.
+      parameters:
+        - name: status
+          in: query
+          type: string
+          required: false
+          description: >-
+            queued, sending, processing, created, partly_created, confirming, failed, seller_central or
+            cancelled.
+        - name: needs_attention
+          in: query
+          type: integer
+          required: false
+          description: Send 1 for only the orders someone should look at.
+        - name: per_page
+          in: query
+          type: integer
+          required: false
+          description: Items per page (default 10, max 100).
+        - name: page
+          in: query
+          type: integer
+          required: false
+          description: Page number.
+    - id: get-removal-order-placed
+      method: GET
+      path: /api/amazon/removal-submissions/{id}
+      summary: One removal order with its status, each SKU's result and Amazon's reason for any refusal.
+      parameters:
+        - name: id
+          in: path
+          type: integer
+          required: true
+          description: The id returned when the order was placed.
+    - id: download-removal-order-file
+      method: GET
+      path: /api/amazon/removal-submissions/{id}/file
+      summary: Amazon's own bulk removal file for the order (tab-separated text), to upload in Seller Central.
+      parameters:
+        - name: id
+          in: path
+          type: integer
+          required: true
+          description: The removal order's id.
+    - id: resend-removal-order
+      method: POST
+      path: /api/amazon/removal-submissions/{id}/resend
+      summary: Send an order again under the same removal order ID. Only while can_resend is true.
+      parameters:
+        - name: id
+          in: path
+          type: integer
+          required: true
+          description: The removal order's id.
+    - id: cancel-removal-order
+      method: POST
+      path: /api/amazon/removal-submissions/{id}/cancel
+      summary: >-
+        Cancel an order that has not been sent to Amazon, or the SKUs Amazon doesn't list of one finished by
+        hand. Only while can_cancel is true.
+      parameters:
+        - name: id
+          in: path
+          type: integer
+          required: true
+          description: The removal order's id.
+        - name: status
+          in: body
+          type: string
+          required: true
+          description: The order's status as the person saw it. A 409 means it changed since.
+        - name: matches_key
+          in: body
+          type: string
+          required: false
+          description: The order's matches_key as the person saw it; leave it out when it was null.
+    - id: mark-removal-order-not-created
+      method: POST
+      path: /api/amazon/removal-submissions/{id}/mark-not-created
+      summary: >-
+        Close an unclear order and free its units, after a person confirmed in Seller Central that it
+        does not exist. Only while can_mark_not_created is true.
+      parameters:
+        - name: id
+          in: path
+          type: integer
+          required: true
+          description: The removal order's id.
+        - name: matches_key
+          in: body
+          type: string
+          required: false
+          description: >-
+            The order's matches_key as read before the person checked; leave it out when it was null. A 409
+            means Amazon listed more of the order since.
+        - name: send_attempts
+          in: body
+          type: integer
+          required: true
+          description: >-
+            The order's send_attempts as read before the person checked. A 409 means it was sent
+            again since, so they have to check again.
