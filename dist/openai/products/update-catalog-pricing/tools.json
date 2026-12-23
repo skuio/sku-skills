@@ -7,7 +7,7 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "search": {
+          "filter[search]": {
             "type": "string",
             "description": "Free-text search over supplier name/company/email.",
             "example": "VE Petersen"

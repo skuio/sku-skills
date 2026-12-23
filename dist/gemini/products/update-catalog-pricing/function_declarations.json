@@ -6,7 +6,7 @@
       "parameters": {
         "type": "OBJECT",
         "properties": {
-          "search": {
+          "filter[search]": {
             "type": "STRING",
             "description": "Free-text search over supplier name/company/email."
           }
