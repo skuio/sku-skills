@@ -1,7 +1,7 @@
 // README.md for dist/claude-plugin/. The Claude plugin directory shows it to the person installing and
 // checks that it says everything the plugin runs, sends and fetches, so keep "What it runs and sends"
 // true when a skill gains a script or a new host.
-const DOMAIN_LABELS = {
+export const DOMAIN_LABELS = {
   products: 'Products and listings',
   inventory: 'Inventory',
   orders: 'Orders',

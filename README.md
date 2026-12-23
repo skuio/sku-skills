@@ -128,8 +128,9 @@ layout (`skills/<name>/SKILL.md`, `.cursor-plugin/plugin.json`, and `.mcp.json` 
 SKU.io MCP server), which plugin directories read when given this repo's URL. Each `SKILL.md` there
 links to GitHub for its shared docs and examples, since a directory serves it on its own.
 
-**Claude plugin directory** — `dist/claude-plugin/` is the folder submitted to Claude's plugin directory:
-every skill with its shared docs, examples and scripts beside it, a README, the license and the hosted MCP server.
+**Claude plugin directory** — `dist/claude-directory/` is the folder submitted to Claude's plugin directory,
+as `skuio-operations`. It holds the skills that work entirely through the hosted MCP server (those with a
+`CONNECTOR.md`), signed in with OAuth: no token, scripts or data files.
 
 **Gemini** — use `system_instructions.md` as your Gem/system instructions and register
 `function_declarations.json` with your function-calling loop.
@@ -156,7 +157,8 @@ shared/        cross-cutting reference: auth, api overview, pagination, errors
 schemas/       JSON Schema for skill.yaml
 tools/         build.mjs (canonical → 3 targets) + validate.mjs
 dist/          generated outputs — COMMITTED so skills install without a build; rebuild with npm run build
-               (dist/plugin/ is the Open Plugins copy, dist/claude-plugin/ the Claude plugin directory copy)
+               (dist/plugin/ is the Open Plugins copy, dist/claude-plugin/ the Claude Code plugin,
+               dist/claude-directory/ the Claude plugin directory edition)
 ```
 
 ## Hit a limit? Send us a PR
