@@ -144,7 +144,7 @@ only the SKUs the report doesn't list.
 wait a few minutes and read it again. Otherwise first ask the person to make sure in Seller Central that nobody already
 created it, because Amazon's report can take days to list an order. When `matched_removal_order_id` is set, only the lines with
 `in_report: false` that Amazon didn't refuse are left to create. Then give them `seller_central_url`, and when `file_available` is true the file from
-`GET /{id}/file` to upload there. If the reason is the missing Amazon Fulfillment role, they reconnect the
+`GET /{id}/file` to upload there. Tell them to keep every SKU, condition and quantity as prepared: SKU.io matches an order made by hand only when all of them are the same. If the reason is the missing Amazon Fulfillment role, they reconnect the
 Amazon account in SKU.io with that role, and then `POST /{id}/resend` sends it. If the account is switched
 off in SKU.io, they switch it on first. Before you resend or cancel a `seller_central` order, ask whether anyone
 already created it by hand: that order has another ID, so the stock could be ordered twice.
