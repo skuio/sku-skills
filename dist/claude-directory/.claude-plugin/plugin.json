@@ -1,0 +1,25 @@
+{
+  "name": "skuio-operations",
+  "displayName": "SKU.io Operations",
+  "description": "16 skills for products, inventory, orders, purchasing and accounting in SKU.io, signed in through the SKU.io MCP server.",
+  "version": "0.7.0",
+  "author": {
+    "name": "SKU.io",
+    "url": "https://www.sku.io"
+  },
+  "homepage": "https://www.sku.io/ai-agents/",
+  "documentationUrl": "https://www.sku.io/docs/",
+  "supportUrl": "https://www.sku.io/contact/",
+  "privacyPolicyUrl": "https://www.sku.io/privacy-policy/",
+  "termsOfServiceUrl": "https://www.sku.io/terms-conditions/",
+  "repository": "https://github.com/skuio/sku-skills",
+  "license": "MIT",
+  "keywords": [
+    "inventory",
+    "ecommerce",
+    "orders",
+    "purchasing",
+    "accounting",
+    "sku-io"
+  ]
+}

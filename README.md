@@ -84,7 +84,14 @@ Run the build to regenerate `dist/`, `dist/catalog.json` (the machine-readable i
 
 ## Quickstart — use a skill
 
-**Claude** — install into a directory Claude Code scans for skills. `dist/` is committed and the
+**Claude Code plugin** — inside Claude Code, no clone. You get every skill plus the hosted SKU.io MCP server:
+
+```
+/plugin marketplace add skuio/sku-skills
+/plugin install sku-skills@sku-skills
+```
+
+**Claude, picking skills one at a time** — install into a directory Claude Code scans for skills. `dist/` is committed and the
 installer uses only Node built-ins, so there's no build step and no `npm ci` (Node 18+):
 
 ```bash
@@ -108,9 +115,23 @@ Then **work in your own project, not in this clone** — start a session there a
 a **Step 0 — Connect first** that routes to `connect-to-sku`, which walks you through minting a
 Personal Access Token with the right scopes and confirms the tenant before anything is written.
 
+**The hosted MCP server** — to ask questions and make one-off changes without installing anything, add
+`https://mcp.sku.io/mcp` to Claude, ChatGPT, Cursor or Gemini as a custom connector and sign in to SKU.io.
+It serves many of these skills as tools and prompts. Steps for each app:
+[Connect an AI assistant](https://www.sku.io/docs/guides/settings/developer/apps-and-webhooks/connect-an-ai-assistant/).
+
 **OpenAI (Custom GPT)** — create a GPT, paste `dist/openai/products/find-product/instructions.md`
 into *Instructions*, and import `action.openapi.json` under *Actions* (auth: API Key → Bearer,
 your SKU.io PAT). For the API/Assistants, pass `tools.json` as your tool definitions.
+
+**Grok Bot and cursor.directory** — `dist/plugin/` is the same skills in the [Open Plugins](https://open-plugins.com)
+layout (`skills/<name>/SKILL.md`, `.cursor-plugin/plugin.json`, and `.mcp.json` naming the hosted
+SKU.io MCP server), which plugin directories read when given this repo's URL. Each `SKILL.md` there
+links to GitHub for its shared docs and examples, since a directory serves it on its own.
+
+**Claude plugin directory** — `dist/claude-directory/` is the folder submitted to Claude's plugin directory,
+as `skuio-operations`. It holds the skills that work entirely through the hosted MCP server (those with a
+`CONNECTOR.md`), signed in with OAuth: no token, scripts or data files.
 
 **Gemini** — use `system_instructions.md` as your Gem/system instructions and register
 `function_declarations.json` with your function-calling loop.
@@ -137,6 +158,8 @@ shared/        cross-cutting reference: auth, api overview, pagination, errors
 schemas/       JSON Schema for skill.yaml
 tools/         build.mjs (canonical → 3 targets) + validate.mjs
 dist/          generated outputs — COMMITTED so skills install without a build; rebuild with npm run build
+               (dist/plugin/ is the Open Plugins copy, dist/claude-plugin/ the Claude Code plugin,
+               dist/claude-directory/ the Claude plugin directory edition)
 ```
 
 ## Hit a limit? Send us a PR
