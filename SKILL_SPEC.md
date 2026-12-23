@@ -126,6 +126,18 @@ mcp:                             # optional; how the SKU.io MCP server exposes t
   params are always required. Body params become the request JSON; query/path/header map to the
   URL and headers.
 
+## `CONNECTOR.md` (optional)
+
+Puts the skill in the edition for Claude's plugin directory (`dist/claude-directory/`), where every step goes
+through the hosted MCP server. Front matter holds a `description`; the body is a short version of the steps
+written for the server's tools (`find_product`, `api_read`, `api_write` and so on). No shell commands, tokens,
+bundled files or `{tenant}` links. Write one only when the server can finish the job. When the skill's own
+steps change, change this too.
+
+After adding an endpoint, run
+`npm run sync:connector-endpoints -- --source <sku app checkout>`, which fails on any the server would refuse.
+Keep replies small: `api_read` cuts a reply at 25 KB, so pass `included` with the fields you need when listing products.
+
 ## `INSTRUCTIONS.md`
 
 Plain Markdown — the model-agnostic body that appears in all three outputs. This is where the

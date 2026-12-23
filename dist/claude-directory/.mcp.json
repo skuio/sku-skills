@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sku": {
+      "type": "http",
+      "url": "https://mcp.sku.io/mcp"
+    }
+  }
+}

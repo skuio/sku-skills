@@ -8,6 +8,7 @@ import { ROOT } from './lib/fs.mjs';
 import {
   loadAppPages, linkResolves, pagesEntryResolves, pageLinksIn, nearestRoutes,
 } from './lib/app-pages.mjs';
+import { ENDPOINTS_FILE, connectorProblems, loadConnector } from './lib/connector.mjs';
 
 const DOMAINS = [
   'platform', 'products', 'orders', 'inventory', 'purchase-orders', 'suppliers',
@@ -389,6 +390,17 @@ if (!appPages) {
 for (const { id, ref } of composeRefs) {
   if (!allNames.has(ref)) {
     errors.push(`${id}: composes references "${ref}", which is not a skill in this repo`);
+  }
+}
+
+// The Claude directory edition: tools/data/connector-endpoints.json is what the MCP server lets through.
+const reachable = new Set(JSON.parse(fs.readFileSync(ENDPOINTS_FILE, 'utf8')));
+const inEdition = new Set(entries.filter((e) => fs.existsSync(path.join(e.dir, 'CONNECTOR.md'))).map((e) => e.name));
+for (const entry of entries.filter((e) => inEdition.has(e.name))) {
+  try {
+    errors.push(...connectorProblems(loadConnector(entry), reachable, inEdition).map((p) => `${entry.domain}/${entry.name}: ${p}`));
+  } catch (e) {
+    errors.push(e.message);
   }
 }
 

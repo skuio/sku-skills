@@ -13,6 +13,9 @@ import {
   renderMcpManifest,
 } from './lib/render.mjs';
 import { renderClaudePluginReadme } from './lib/plugin-readme.mjs';
+import {
+  CONNECTOR_NAME, loadConnector, renderConnectorReadme, renderConnectorSkill,
+} from './lib/connector.mjs';
 
 const skills = loadAllSkills();
 
@@ -73,7 +76,7 @@ const standaloneSkill = (skill) => {
   return md;
 };
 
-// Claude plugin directory layout under dist/claude-plugin/: every skill self-contained (shared/,
+// Claude Code plugin under dist/claude-plugin/, installed from this repo's marketplace.json: every skill self-contained (shared/,
 // examples/ and assets/ bundled beside its SKILL.md), so nothing has to be fetched from GitHub.
 const CLAUDE_PLUGIN_DIR = path.join(DIST_DIR, 'claude-plugin');
 
@@ -193,8 +196,8 @@ writeFile(path.join(PLUGIN_DIR, '.mcp.json'), json({
   mcpServers: { sku: { url: 'https://mcp.sku.io/mcp' } },
 }));
 
-// The Claude plugin (claude.ai/directory) under dist/claude-plugin/. The directory reads the folder's
-// own README.md, LICENSE and .claude-plugin/plugin.json, and wants `"type": "http"` on a remote server.
+// The Claude Code plugin under dist/claude-plugin/. A Claude plugin is a folder with its own README.md,
+// LICENSE and .claude-plugin/plugin.json, and wants `"type": "http"` on a remote server.
 writeFile(path.join(CLAUDE_PLUGIN_DIR, '.claude-plugin', 'plugin.json'), json({
   name: 'sku-skills',
   displayName: 'SKU.io Agent Skills',
@@ -214,11 +217,38 @@ fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(CLAUDE_PLUGIN_DIR, 'LICENS
 fs.copyFileSync(path.join(ROOT, 'tools', 'data', 'plugin-icon.png'), path.join(CLAUDE_PLUGIN_DIR, '.claude-plugin', 'icon.png'));
 writeFile(path.join(CLAUDE_PLUGIN_DIR, 'README.md'), renderClaudePluginReadme(catalog));
 
-// The directory rejects a plugin over 512 files or with a file of 256 KiB or more. Fail here instead.
+// --- Claude plugin directory (claude.ai/directory) under dist/claude-directory/ -------------
+// The directory takes only text and images from an organization it hasn't verified, and refuses a plugin that
+// reads a token from the user's machine. So this edition signs in through the MCP server: see lib/connector.mjs.
+const DIRECTORY_DIR = path.join(DIST_DIR, 'claude-directory');
+const included = skills.map((s) => ({ ...s, connector: loadConnector(s) })).filter((s) => s.connector);
+for (const s of included) {
+  writeFile(path.join(DIRECTORY_DIR, 'skills', s.name, 'SKILL.md'), renderConnectorSkill(s, s.connector));
+}
+writeFile(path.join(DIRECTORY_DIR, '.claude-plugin', 'plugin.json'), json({
+  name: CONNECTOR_NAME,
+  displayName: 'SKU.io Operations',
+  description: `${included.length} skills for products, inventory, orders, purchasing and accounting in SKU.io, signed in through the SKU.io MCP server.`,
+  version: pkg.version,
+  author: { name: 'SKU.io', url: 'https://www.sku.io' },
+  homepage: 'https://www.sku.io/ai-agents/',
+  privacyPolicyUrl: 'https://www.sku.io/privacy-policy/',
+  repository: 'https://github.com/skuio/sku-skills',
+  license: 'MIT',
+  keywords: ['inventory', 'ecommerce', 'orders', 'purchasing', 'accounting', 'sku-io'],
+}));
+writeFile(path.join(DIRECTORY_DIR, '.mcp.json'), json({
+  mcpServers: { sku: { type: 'http', url: 'https://mcp.sku.io/mcp' } },
+}));
+fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(DIRECTORY_DIR, 'LICENSE'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'data', 'plugin-icon.png'), path.join(DIRECTORY_DIR, '.claude-plugin', 'icon.png'));
+writeFile(path.join(DIRECTORY_DIR, 'README.md'), renderConnectorReadme(included));
+
+// Claude's limits for a plugin are 512 files, each under 256 KiB. Fail here instead.
 const pluginFiles = fs.readdirSync(CLAUDE_PLUGIN_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
 const oversized = pluginFiles.filter((e) => fs.statSync(path.join(e.parentPath, e.name)).size >= 256 * 1024);
 if (pluginFiles.length > 512 || oversized.length > 0) {
-  console.error(`dist/claude-plugin breaks the Claude directory limits: ${pluginFiles.length} files (max 512), over 256 KiB: ${oversized.map((e) => e.name).join(', ') || 'none'}`);
+  console.error(`dist/claude-plugin breaks Claude's plugin limits: ${pluginFiles.length} files (max 512), over 256 KiB: ${oversized.map((e) => e.name).join(', ') || 'none'}`);
   process.exit(1);
 }
 
