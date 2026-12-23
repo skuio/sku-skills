@@ -56,7 +56,8 @@ longer recommended for removal, so don't use it for stock the person picked for 
 
 For an expiring or recalled lot, add its `lot_number` and `expiry_date` to the line, and the `country` the lot is
 in. SKU.io then refuses a lot that already has a removal under way in that country. Amazon still removes by FNSKU,
-so the units can come from any lot. For a recall kept in SKU.io, send its id as `recall_case_id` when placing: a closed
+so the units can come from any lot. Send two lots of the same FNSKU as two requests, one after the other:
+Amazon takes a seller SKU once per order. For a recall kept in SKU.io, send its id as `recall_case_id` when placing: a closed
 recall or a drill is refused.
 
 ## Step 2: Preview
