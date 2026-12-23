@@ -131,7 +131,7 @@ stock. You need a SKU.io account.
 
 - **The SKU.io MCP server**, \`https://mcp.sku.io/mcp\`, after you sign in there. All reading and changing of your
   SKU.io data goes through it. The plugin never asks for a password or an API token.
-- **SKU.io's public documentation**, at \`https://www.sku.io/docs\`. The \`sync-sops\` skill reads it.
+- **SKU.io's public documentation**, at <https://www.sku.io/docs/>. The \`sync-sops\` skill reads it.
 
 When you give a skill a spreadsheet, invoice or price list, Claude reads it and sends what the job needs to your
 SKU.io account. The plugin is written instructions only: it has no scripts, no hooks, and starts nothing by itself.
