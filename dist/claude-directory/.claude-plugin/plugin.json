@@ -2,7 +2,7 @@
   "name": "skuio-operations",
   "displayName": "SKU.io Operations",
   "description": "16 skills for products, inventory, orders, purchasing and accounting in SKU.io, signed in through the SKU.io MCP server.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "SKU.io",
     "url": "https://www.sku.io"
