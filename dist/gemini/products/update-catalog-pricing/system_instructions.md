@@ -73,8 +73,10 @@ columns (see `build-product-catalog` for the full extraction checklist). Price-f
 
 ## Step 2 — Match rows to existing products
 
-Resolve the supplier first (`GET /api/v2/suppliers?search=...`) — you need its id both for
-matching and for the write.
+Resolve the supplier first (`GET /api/v2/suppliers?filter[search]=<name>`) — you need its id both for
+matching and for the write. Take the `id` of the row in `data` whose `name` or `company_name` is the
+supplier on the file; the search also matches email and contact name, so never take the first row
+unchecked. If several fit, ask.
 
 Bulk-pull the catalog once (`GET /api/v2/products?per_page=500`, iterate `page` to `last_page`)
 rather than probing row by row; the rows carry every match key. Match each price-file item against

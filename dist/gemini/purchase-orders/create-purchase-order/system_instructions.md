@@ -58,7 +58,7 @@ column *is* what you want (unlike a catalog import, where you'd ignore it). Map:
 
 ## Step 2 — Resolve the supplier
 
-`GET /api/v2/suppliers?search=<name>` → take the `id`. Disambiguate to a single match; if several
+`GET /api/v2/suppliers?filter[search]=<name>` → take the `id` from the matching row in `data`. Disambiguate to a single match; if several
 plausible suppliers come back, show the candidates (name + company) and ask — don't pick the first.
 The supplier record also carries `default_warehouse_id` and `default_payment_term_id`, which you'll
 use in Steps 3 and 4.
@@ -188,7 +188,7 @@ review. (Approval is separate: create with `approval_status: "approved"`, or app
   consignment payment term; get both right, because consignment settlement later prices sold stock
   off this PO's costs.
 - **Not idempotent.** A retry after an ambiguous timeout can create a duplicate PO. On timeout,
-  search recent POs (`GET /api/purchase-orders?search=<supplier or po number>`) before re-posting.
+  search recent POs (`GET /api/purchase-orders/list?filter[search]=<supplier or po number>`) before re-posting.
 - **Hold incomplete lines.** If a SKU won't resolve or has no defensible cost, set it aside, create
   the rest, and list what you held for the user to resolve.
 

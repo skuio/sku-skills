@@ -6,11 +6,11 @@
       "parameters": {
         "type": "OBJECT",
         "properties": {
-          "search": {
+          "filter[search]": {
             "type": "STRING",
             "description": "Search by supplier name, email, or company name. Narrow to a single match before using the id."
           },
-          "limit": {
+          "per_page": {
             "type": "INTEGER",
             "description": "Items per page (default 10)."
           }

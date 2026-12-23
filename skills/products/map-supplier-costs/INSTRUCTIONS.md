@@ -68,7 +68,9 @@ extraction rules in `update-catalog-pricing` (Step 1) apply in full: pick the co
 *your* net cost, not List/MSRP; compute net from a stated discount and say so; treat blank-price and
 "USE <other item>" rows as discontinued, never as zero.
 
-Resolve each supplier: `GET /api/v2/suppliers?search=Acme`. If a supplier on the list doesn't
+Resolve each supplier: `GET /api/v2/suppliers?filter[search]=Acme`, and take the `id` of the row in
+`data` whose `name` or `company_name` is the supplier on the list. The search also matches email and
+contact name, so never take the first row unchecked; if several fit, ask. If a supplier on the list doesn't
 exist in SKU.io, stop for that supplier and tell the user to create it (Suppliers in the app):
 this skill doesn't create suppliers.
 

@@ -3,7 +3,7 @@
   "info": {
     "title": "SKU.io — Map Supplier Costs onto Reorderable Products",
     "description": "Fill in missing supplier costs for reorderable products from the user's supplier price lists or past purchase orders, after approval. Use when onboarding, or for products with no supplier pricing. For a new price file on products that have costs, use update-catalog-pricing.",
-    "version": "1.0.1"
+    "version": "1.0.2"
   },
   "servers": [
     {
@@ -143,7 +143,7 @@
         },
         "parameters": [
           {
-            "name": "search",
+            "name": "filter[search]",
             "in": "query",
             "required": false,
             "description": "Free-text search over supplier name, company and email.",
