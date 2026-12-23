@@ -37,7 +37,8 @@ longer recommended for removal, so don't use it for stock the person picked for 
 
 For an expiring or recalled lot, add its `lot_number` and `expiry_date` to the line, and the `country` the lot is
 in. SKU.io then refuses a lot that already has a removal under way in that country. Amazon still removes by FNSKU,
-so the units can come from any lot.
+so the units can come from any lot. For a recall kept in SKU.io, send its id as `recall_case_id` when placing: a closed
+recall or a drill is refused.
 
 ## Step 2: Preview
 
@@ -131,7 +132,7 @@ arrives. If it can't wait, ask the person to search Seller Central for `removal_
   again or not at all. Only do this when the person says they checked. SKU.io never frees them by itself.
 
 **A line with `in_report: false`** on an order that has a `matched_removal_order_id` isn't refused. Amazon's
-report can come with rows missing, so its units stay held until a later report lists it, for up to 30 days.
+report can come with rows missing, so its units stay held until a later report lists it, or a person says it isn't there.
 
 **`report_overdue: true`:** the order, or some of its SKUs, still isn't in Amazon's report after 3 days. Ask
 the person to look for it in Seller Central, on every order in `matched_removal_order_ids` and on any other

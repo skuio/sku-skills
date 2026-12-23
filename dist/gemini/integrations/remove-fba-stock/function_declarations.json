@@ -77,6 +77,10 @@
               "type": "STRING"
             }
           },
+          "recall_case_id": {
+            "type": "INTEGER",
+            "description": "The recall in SKU.io the units are removed for. A closed recall or a drill is refused."
+          },
           "ship_to": {
             "type": "ARRAY",
             "description": "Required for returns. One entry per country with country, warehouse_id and contact_phone (only when the warehouse has no phone).",

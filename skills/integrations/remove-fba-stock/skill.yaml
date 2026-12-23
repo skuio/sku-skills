@@ -98,6 +98,11 @@ api:
           description: >-
             The previewed lines without an error, with the preview's sellable_quantity and
             unsellable_quantity, and quantity as their sum.
+        - name: recall_case_id
+          in: body
+          type: integer
+          required: false
+          description: The recall in SKU.io the units are removed for. A closed recall or a drill is refused.
         - name: ship_to
           in: body
           type: array
