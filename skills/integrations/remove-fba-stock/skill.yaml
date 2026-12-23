@@ -55,7 +55,7 @@ api:
           description: >-
             1 to 500 lines, each with product_id, integration_instance_id, fnsku, country, order_type
             (return or disposal), quantity and reason (aged, expiring, recall, unfulfillable, overstock
-            and others).
+            and others). Add lot_number and expiry_date for a lot.
         - name: ship_to
           in: body
           type: array
@@ -182,13 +182,25 @@ api:
     - id: cancel-removal-order
       method: POST
       path: /api/amazon/removal-submissions/{id}/cancel
-      summary: Cancel an order that has not been sent to Amazon. Only while can_cancel is true.
+      summary: >-
+        Cancel an order that has not been sent to Amazon, or the SKUs Amazon doesn't list of one finished by
+        hand. Only while can_cancel is true.
       parameters:
         - name: id
           in: path
           type: integer
           required: true
           description: The removal order's id.
+        - name: status
+          in: body
+          type: string
+          required: true
+          description: The order's status as the person saw it. A 409 means it changed since.
+        - name: matches_key
+          in: body
+          type: string
+          required: false
+          description: The order's matches_key as the person saw it; leave it out when it was null.
     - id: mark-removal-order-not-created
       method: POST
       path: /api/amazon/removal-submissions/{id}/mark-not-created
@@ -201,6 +213,13 @@ api:
           type: integer
           required: true
           description: The removal order's id.
+        - name: matches_key
+          in: body
+          type: string
+          required: false
+          description: >-
+            The order's matches_key as read before the person checked; leave it out when it was null. A 409
+            means Amazon listed more of the order since.
         - name: send_attempts
           in: body
           type: integer

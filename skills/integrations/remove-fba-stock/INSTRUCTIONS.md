@@ -35,6 +35,10 @@ order type and reason. Never send one request per product.
 expiring lots, `recall` for a recall. With `removal_candidates`, SKU.io refuses a product that is no
 longer recommended for removal, so don't use it for stock the person picked for another reason.
 
+For an expiring or recalled lot, add its `lot_number` and `expiry_date` to the line, and the `country` the lot is
+in. SKU.io then refuses a lot that already has a removal under way in that country. Amazon still removes by FNSKU,
+so the units can come from any lot.
+
 ## Step 2: Preview
 
 ```bash
@@ -123,21 +127,29 @@ arrives. If it can't wait, ask the person to search Seller Central for `removal_
 - It isn't there and `can_resend` is true (only when Amazon never confirmed receiving it): `POST /{id}/resend`. It reuses the same ID, which Amazon
   refuses if it already has it, so it can't double the order.
 - It isn't there and `can_mark_not_created` is true: `POST /{id}/mark-not-created` with
-  the order's `send_attempts` as you read it before they checked. It frees the units, to order
+  the order's `send_attempts` and `matches_key` as you read them before they checked. It frees the units, to order
   again or not at all. Only do this when the person says they checked. SKU.io never frees them by itself.
 
 **A line with `in_report: false`** on an order that has a `matched_removal_order_id` isn't refused. Amazon's
-report can come with rows missing, so its units stay held until a later report lists it.
+report can come with rows missing, so its units stay held until a later report lists it, for up to 30 days.
 
 **`report_overdue: true`:** the order, or some of its SKUs, still isn't in Amazon's report after 3 days. Ask
-the person to look for it in Seller Central. If it isn't there, `mark-not-created` works here too. It frees
+the person to look for it in Seller Central, on every order in `matched_removal_order_ids` and on any other
+removal order someone may have created there. If it isn't there, `mark-not-created` works here too. It frees
 only the SKUs the report doesn't list.
 
-**`seller_central`:** give the person `seller_central_url`, and when `file_available` is true the file from
+**`seller_central`:** when `still_matching` is true, Amazon lists more of the order and SKU.io is still reading it:
+wait a few minutes and read it again. Otherwise first ask the person to make sure in Seller Central that nobody already
+created it, because Amazon's report can take days to list an order. When `matched_removal_order_id` is set, only the lines with
+`in_report: false` that Amazon didn't refuse are left to create. Then give them `seller_central_url`, and when `file_available` is true the file from
 `GET /{id}/file` to upload there. If the reason is the missing Amazon Fulfillment role, they reconnect the
 Amazon account in SKU.io with that role, and then `POST /{id}/resend` sends it. If the account is switched
 off in SKU.io, they switch it on first. Before you resend or cancel a `seller_central` order, ask whether anyone
 already created it by hand: that order has another ID, so the stock could be ordered twice.
+
+**Cancelling:** when `can_cancel` is true, `POST /{id}/cancel` with the order's `status` and `matches_key` as the person
+saw them. A `409` means the order changed since: read it again, show it, and ask again. On an order Amazon lists in part,
+it cancels only the SKUs that aren't listed.
 
 ## Errors
 

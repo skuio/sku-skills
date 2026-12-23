@@ -35,7 +35,7 @@
           },
           "lines": {
             "type": "array",
-            "description": "1 to 500 lines, each with product_id, integration_instance_id, fnsku, country, order_type (return or disposal), quantity and reason (aged, expiring, recall, unfulfillable, overstock and others).",
+            "description": "1 to 500 lines, each with product_id, integration_instance_id, fnsku, country, order_type (return or disposal), quantity and reason (aged, expiring, recall, unfulfillable, overstock and others). Add lot_number and expiry_date for a lot.",
             "items": {
               "type": "string"
             }
@@ -207,17 +207,26 @@
     "type": "function",
     "function": {
       "name": "cancel_removal_order",
-      "description": "Cancel an order that has not been sent to Amazon. Only while can_cancel is true. (POST /api/amazon/removal-submissions/{id}/cancel)",
+      "description": "Cancel an order that has not been sent to Amazon, or the SKUs Amazon doesn't list of one finished by hand. Only while can_cancel is true. (POST /api/amazon/removal-submissions/{id}/cancel)",
       "parameters": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
             "description": "The removal order's id."
+          },
+          "status": {
+            "type": "string",
+            "description": "The order's status as the person saw it. A 409 means it changed since."
+          },
+          "matches_key": {
+            "type": "string",
+            "description": "The order's matches_key as the person saw it; leave it out when it was null."
           }
         },
         "required": [
-          "id"
+          "id",
+          "status"
         ]
       }
     }
@@ -233,6 +242,10 @@
           "id": {
             "type": "integer",
             "description": "The removal order's id."
+          },
+          "matches_key": {
+            "type": "string",
+            "description": "The order's matches_key as read before the person checked; leave it out when it was null. A 409 means Amazon listed more of the order since."
           },
           "send_attempts": {
             "type": "integer",
