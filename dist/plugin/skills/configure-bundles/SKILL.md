@@ -57,7 +57,7 @@ These two counts are what this skill drives to zero. Say them back to the user b
 **Bundles and kits with no components** — the core worklist:
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/v2/products/bundle-workshop?filter[status]=unconfigured&per_page=100&page=1" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/v2/products/bundle-workshop?filter[status]=unconfigured&per_page=100&page=1" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 # → { "data": [ { "id": 812, "sku": "DUO-SHMP-COND", "name": "Shampoo + Conditioner Duo",
 #                 "type": "bundle", "components_count": 0, "is_configured": false }, ... ],
@@ -70,7 +70,7 @@ Iterate `page` to `last_page`. Archived products are already excluded.
 as `standard` even when they are really a 2-pack or a gift set. Ask SKU.io's own pattern detector:
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/v2/products/bundle-workshop/auto-detect?filter[confidence]=high&per_page=100" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/v2/products/bundle-workshop/auto-detect?filter[confidence]=high&per_page=100" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 # → rows with detected_pattern, suggested_type, confidence, has_inventory_movements
 ```

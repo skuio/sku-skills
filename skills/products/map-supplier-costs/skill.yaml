@@ -1,7 +1,7 @@
 name: map-supplier-costs
 title: Map Supplier Costs onto Reorderable Products
 domain: products
-version: 1.0.2
+version: 1.0.3
 description: >-
   Fill in missing supplier costs for reorderable products from the user's supplier price lists or
   past purchase orders, after approval. Use when onboarding, or for

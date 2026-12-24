@@ -8,6 +8,7 @@ import { ROOT } from './lib/fs.mjs';
 import {
   loadAppPages, linkResolves, pagesEntryResolves, pageLinksIn, nearestRoutes,
 } from './lib/app-pages.mjs';
+import { globbedCurlUrls } from './lib/curl.mjs';
 import { ENDPOINTS_FILE, connectorProblems, loadConnector } from './lib/connector.mjs';
 
 const DOMAINS = [
@@ -366,6 +367,9 @@ if (!appPages) {
   for (const file of sources) {
     const rel = path.relative(ROOT, file);
     const text = fs.readFileSync(file, 'utf8');
+    for (const url of new Set(globbedCurlUrls(text))) {
+      errors.push(`${rel}: curl without -g on a URL with [ ] stops with exit code 3 before it sends anything; use "curl -gsS" (${url})`);
+    }
     for (const link of new Set(pageLinksIn(text))) {
       if (!linkResolves(appPages, link)) {
         errors.push(`${rel}: page link /v2${link} is not a page in the SKU.io app (${hint(link)})`);

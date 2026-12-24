@@ -1,7 +1,7 @@
 name: configure-bundles
 title: Configure Bundles and Kits
 domain: products
-version: 1.0.1
+version: 1.0.2
 description: >-
   Add components to bundle and kit products that have none, from the user's component sheet or the
   channel listing titles, after approval. Use when onboarding,

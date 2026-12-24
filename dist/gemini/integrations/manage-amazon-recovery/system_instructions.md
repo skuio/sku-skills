@@ -69,7 +69,7 @@ Triage covers `filter[ui_group]=found` (new) and `on_hold` (re-check whether the
 the queue in that order: `days_left` is the claim window, and a case past it can no longer be filed.
 
 ```bash
-curl -s "https://$SKU_TENANT.sku.io/api/amazon/unified/reimbursement-cases?filter[ui_group]=found&sort=urgency&per_page=50" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/amazon/unified/reimbursement-cases?filter[ui_group]=found&sort=urgency&per_page=50" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 ```
 

@@ -1,7 +1,7 @@
 name: build-boms
 title: Build Bills of Materials from a Recipe Sheet
 domain: manufacturing
-version: 1.0.1
+version: 1.0.2
 description: >-
   Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe
   sheet, after approval. Use when onboarding a manufacturer or when a manufactured product has no recipe. Never edits or deletes an existing

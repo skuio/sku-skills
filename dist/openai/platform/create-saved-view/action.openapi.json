@@ -3,7 +3,7 @@
   "info": {
     "title": "SKU.io — Create a Saved View (and favorite it)",
     "description": "Create and favorite a saved view on any SKU.io data table (products, sales orders, inventory, …): a named set of columns, filters, sort and search. Use to give a user a one-click way back to a slice of data, such as a fresh import or an exception queue. Other skills call it too.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "servers": [
     {

@@ -116,8 +116,9 @@ export function pageLinksIn(text) {
     if (/\w$/.test(before) && !/\.sku\.io$/.test(before)) continue; // /api/v2/…, foo/v2/…
     let p = m[1].replace(/[.:]+$/, '');
     if (p.endsWith('/')) p = p.slice(0, -1);
-    // `/v2/{page}?view=…` describes a family of links, not one page; nothing to check.
-    if (p && !isPlaceholder(p.split('/')[1])) links.push(p);
+    // `/v2/{page}` is reported like a dead link: it leaves the agent to guess the page, and it
+    // guessed `/v2/sales-orders` for `/v2/orders/sales-orders`, a 404 (SKU-9781).
+    if (p) links.push(p);
   }
   return links;
 }

@@ -132,7 +132,7 @@ curl -sS "https://$SKU_TENANT.sku.io/api/v2/warehouses" \
 Before a multi-warehouse run, see what's already been done in one call:
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/stock-takes/list?filter[is_initial_count]=1&per_page=100" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/stock-takes/list?filter[is_initial_count]=1&per_page=100" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 ```
 

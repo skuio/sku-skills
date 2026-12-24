@@ -29,7 +29,7 @@ List endpoints return a standard Laravel-style paginated envelope.
 | `page` | 1-based page number | `?page=3` |
 | `per_page` | Items per page (default `10`) | `?per_page=50` |
 | `search` | Free-text search where supported | `?search=widget` |
-| `filter[field]` | Filter by a field (Spatie QueryBuilder) | `?filter[status]=open` |
+| `filter[field]` | Filter by a field (Spatie QueryBuilder) | `?filter[status]=open`; with curl, pass `-g` (`curl -gsS`) or it stops on the brackets |
 | `sort` | Sort field; prefix `-` for descending | `?sort=-created_at` |
 
 Filter/sort support varies per endpoint — a skill's `INSTRUCTIONS.md` calls out the filters that

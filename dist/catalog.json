@@ -173,7 +173,7 @@
       "name": "manage-amazon-recovery",
       "domain": "integrations",
       "title": "Manage Amazon Recovery Cases",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Work Amazon FBA reimbursement claims from SKU.io's Amazon Recovery: triage found cases, file them in Seller Central with SKU.io's filing pack, and record Amazon's answers and appeals. Use to file, chase or clean up claims for lost or damaged inventory, inbound shortages or FBA fee overcharges.",
       "tagline": "Triage, file and follow up on Amazon reimbursement claims",
       "scopes": [
@@ -211,7 +211,7 @@
       "name": "optimize-tiktok-listing-quality",
       "domain": "integrations",
       "title": "Optimize TikTok Shop Listing Quality",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Fix TikTok Shop listings rated POOR or FAIR toward GOOD from TikTok's own diagnosis: rewrite titles and descriptions, source better images, and apply only after review. Use for \"fix our TikTok listing quality\", \"get these POOR listings to GOOD\", or \"why are these listings rated FAIR\".",
       "tagline": "Diagnose and fix POOR/FAIR TikTok Shop listings toward GOOD, reviewed before it lands",
       "scopes": [
@@ -368,7 +368,7 @@
       "name": "set-initial-inventory",
       "domain": "inventory",
       "title": "Set Initial Inventory",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "description": "Load opening stock into SKU.io as a first-ever count per warehouse, dated to the inventory start date, with unit costs, and report rows it could not resolve. Use when going live, onboarding a warehouse or 3PL, or importing an opening count sheet. For later counts or corrections use adjust-inventory.",
       "tagline": "Load opening stock per warehouse as an initial count on the inventory start date",
       "scopes": [
@@ -413,7 +413,7 @@
       "name": "build-boms",
       "domain": "manufacturing",
       "title": "Build Bills of Materials from a Recipe Sheet",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Create bills of materials (BOMs, recipes) for manufactured products from the user's recipe sheet, after approval. Use when onboarding a manufacturer or when a manufactured product has no recipe. Never edits or deletes an existing BOM.",
       "tagline": "Create BOMs for manufactured products from the user's recipe sheet",
       "scopes": [
@@ -528,7 +528,7 @@
       "name": "create-saved-view",
       "domain": "platform",
       "title": "Create a Saved View (and favorite it)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Create and favorite a saved view on any SKU.io data table (products, sales orders, inventory, …): a named set of columns, filters, sort and search. Use to give a user a one-click way back to a slice of data, such as a fresh import or an exception queue. Other skills call it too.",
       "tagline": "Create and favorite a saved view — columns, filters, sort — on any data table",
       "scopes": [
@@ -684,7 +684,7 @@
       "name": "configure-bundles",
       "domain": "products",
       "title": "Configure Bundles and Kits",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Add components to bundle and kit products that have none, from the user's component sheet or the channel listing titles, after approval. Use when onboarding, after importing multi-pack or set listings, or when kits or bundles show no components.",
       "tagline": "Turn bundle and kit listings into products with real components",
       "scopes": [
@@ -847,7 +847,7 @@
       "name": "map-supplier-costs",
       "domain": "products",
       "title": "Map Supplier Costs onto Reorderable Products",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Fill in missing supplier costs for reorderable products from the user's supplier price lists or past purchase orders, after approval. Use when onboarding, or for products with no supplier pricing. For a new price file on products that have costs, use update-catalog-pricing.",
       "tagline": "Fill missing supplier costs from price lists or past purchase orders",
       "scopes": [
