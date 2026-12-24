@@ -1,6 +1,6 @@
 {
   "generatedFrom": "skills/",
-  "count": 28,
+  "count": 29,
   "skills": [
     {
       "name": "map-gl-accounts",
@@ -321,6 +321,42 @@
         "claude": "dist/claude/integrations/remove-fba-stock/SKILL.md",
         "openai": "dist/openai/integrations/remove-fba-stock/",
         "gemini": "dist/gemini/integrations/remove-fba-stock/"
+      }
+    },
+    {
+      "name": "request-integration-authorization",
+      "domain": "integrations",
+      "title": "Request Integration Authorization",
+      "version": "1.0.0",
+      "description": "Ask an outside account owner with no SKU.io login (Square, Stripe, Shopify, Amazon, QuickBooks and more) to connect or reconnect an integration: create a one-time authorization link, have SKU.io email it, then check, resend or revoke it. Use when someone else owns the account.",
+      "tagline": "Send an outside account owner a one-time link to connect an integration, then follow it",
+      "scopes": [
+        "integrations:read",
+        "integrations:write",
+        "accounting:read",
+        "accounting:write"
+      ],
+      "operations": 11,
+      "tags": [
+        "integrations",
+        "authorization-link",
+        "oauth",
+        "connect",
+        "reconnect",
+        "square",
+        "payouts",
+        "woocommerce"
+      ],
+      "composes": [],
+      "pages": [
+        "/integrations"
+      ],
+      "icon": "mdi-link-lock",
+      "mcp": null,
+      "outputs": {
+        "claude": "dist/claude/integrations/request-integration-authorization/SKILL.md",
+        "openai": "dist/openai/integrations/request-integration-authorization/",
+        "gemini": "dist/gemini/integrations/request-integration-authorization/"
       }
     },
     {

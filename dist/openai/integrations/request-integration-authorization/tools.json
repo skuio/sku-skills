@@ -78,7 +78,7 @@
     "type": "function",
     "function": {
       "name": "create_authorization_link",
-      "description": "Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled. Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. (POST /api/integration-authorization-links)",
+      "description": "Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled / meta.email_held (true on a test site whose mail sandbox kept the email, so the owner never got it). Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. (POST /api/integration-authorization-links)",
       "parameters": {
         "type": "object",
         "properties": {
@@ -140,7 +140,7 @@
     "type": "function",
     "function": {
       "name": "get_authorization_link",
-      "description": "One link with its status (pending, opened, completed, expired, revoked), status_label, url (only while open), expires_at, emailed_at, opened_at, attempt_count, last_attempt_at, last_error / last_error_label / last_error_message, completed_at, connected_account_label, integration_instance_id (on a completed new-connection link, the connection it created), revoked_at and revoked_reason. (GET /api/integration-authorization-links/{integrationAuthorizationLink})",
+      "description": "One link with its status (pending, opened, completed, expired, revoked), status_label, awaits_account (true when the owner signed in but has not chosen the company to connect yet: status is completed and status_label \"Company to choose\", but nothing is connected), url (only while open), expires_at, emailed_at, opened_at, attempt_count, last_attempt_at, last_error / last_error_label / last_error_message, completed_at, connected_account_label, integration_instance_id (on a completed new-connection link, the connection it created), revoked_at and revoked_reason. (GET /api/integration-authorization-links/{integrationAuthorizationLink})",
       "parameters": {
         "type": "object",
         "properties": {

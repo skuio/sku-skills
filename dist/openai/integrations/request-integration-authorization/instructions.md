@@ -185,8 +185,11 @@ in "Handling the link" below.
 ### Handle the response
 
 - **`201`** → `{ "data": { "id", "status": "pending", "url", "expires_at", "emailed_at", … },
-  "meta": { "emailed", "email_template_disabled" } }`. Keep `data.id`; every later call uses it.
+  "meta": { "emailed", "email_template_disabled", "email_held" } }`. Keep `data.id`; every later call uses it.
   - `meta.emailed: true` → tell the user it was emailed, to whom, and when it expires.
+  - `meta.email_held: true` → **the owner did not get it.** This is a test (non-production) site
+    whose mail sandbox keeps every email to an outside party in its Sandbox inbox. Tell the user,
+    and give them `data.url` to send themselves.
   - `meta.emailed: false` with `send_email: true` → **the link exists but no email went out.** Say
     so plainly. If `meta.email_template_disabled` is `true`, the account has switched this email
     off: point the user to `https://{tenant}.sku.io/v2/settings/email-templates/integration_authorization_request`
@@ -218,6 +221,7 @@ curl -sS "https://$SKU_TENANT.sku.io/api/integration-authorization-links/41" \
 | --- | --- | --- | --- |
 | `pending` | Awaiting owner | Created, the page has not been opened. | Nothing yet. If the user asks, resend. |
 | `opened` | Opened by owner | The owner opened the page (or their mail scanner did) but has not finished. | Check `attempt_count` and `last_error` (below). |
+| `completed` with `awaits_account: true` | Company to choose | The owner signed in but has not yet chosen which company or organisation to connect (Xero, for example). Nothing is connected yet. | Tell the user the owner still has to pick the company on the same page; do not report it as connected. |
 | `completed` | Connected | The owner approved. `connected_account_label` names the account they connected; `integration_instance_id` is the connection (on a new-connection link, the one just created). `url` is now `null`. | Report the connected account to the user and ask them to confirm it is the right one. |
 | `expired` | Expired | Past `expires_at` before the owner finished. | Offer a new link (Steps 4 and 5 again, with a new confirmation). There is no extend. |
 | `revoked` | Revoked | Stopped before use. `revoked_reason`: `manual` (someone revoked it), `superseded` (a newer link for the same target replaced it) or `connected_in_app` (the connection was authorized inside SKU.io instead). | `superseded`: find the newer link. `connected_in_app`: nothing to do, it is connected. `manual`: ask before sending another. |
@@ -252,7 +256,8 @@ curl -sS -X POST "https://$SKU_TENANT.sku.io/api/integration-authorization-links
 
 A resend is another email to the outside person, so it needs the user's yes each time ("resend it"
 is one). It is throttled to **20 resend requests an hour** for the caller. `200` returns
-`emailed` and `email_template_disabled` as in Step 5: `emailed: false` means no email went out.
+`emailed`, `email_held` and `email_template_disabled` as in Step 5: `emailed: false` means no email
+went out, and `email_held: true` means a test site kept it in its Sandbox inbox.
 `422` → the link has no recipient email (it was created without one; give the user the link
 instead). `409` → the link is no longer open (completed, revoked or expired). `429` → stop, tell
 the user, and wait for `Retry-After`; never loop on it.
@@ -514,8 +519,8 @@ If this skill gives no link for what you made, report its id and where to find i
 | `GET` | `/api/integration-authorization-links/supported` | The integrations an authorization link can be created for. Each row has integration_id, integration_name, provider_label, required_permission (the SKU.io permission the user needs to create the link), supported, setup_schema (the setup fields the create call takes: key, label, type, required, options, hint, default), owner_hint (who must sign in at the provider) and permission_summary (what the owner is told SKU.io will be able to do). Without integration_instance_id every row answers for a NEW connection; with it the one row for that connection's integration answers for a reconnect of it. |
 | `GET` | `/api/integrations` | Every integration with its existing connections (integration_instances: id, integration_id, name). Use it to find the id of the connection a link should authorize. |
 | `GET` | `/api/integration-authorization-links` | Authorization links, newest first, in the standard paginated envelope. Use it to see whether a connection already has an open link before creating another. |
-| `POST` | `/api/integration-authorization-links` | Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled. Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. |
-| `GET` | `/api/integration-authorization-links/{integrationAuthorizationLink}` | One link with its status (pending, opened, completed, expired, revoked), status_label, url (only while open), expires_at, emailed_at, opened_at, attempt_count, last_attempt_at, last_error / last_error_label / last_error_message, completed_at, connected_account_label, integration_instance_id (on a completed new-connection link, the connection it created), revoked_at and revoked_reason. |
+| `POST` | `/api/integration-authorization-links` | Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled / meta.email_held (true on a test site whose mail sandbox kept the email, so the owner never got it). Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. |
+| `GET` | `/api/integration-authorization-links/{integrationAuthorizationLink}` | One link with its status (pending, opened, completed, expired, revoked), status_label, awaits_account (true when the owner signed in but has not chosen the company to connect yet: status is completed and status_label "Company to choose", but nothing is connected), url (only while open), expires_at, emailed_at, opened_at, attempt_count, last_attempt_at, last_error / last_error_label / last_error_message, completed_at, connected_account_label, integration_instance_id (on a completed new-connection link, the connection it created), revoked_at and revoked_reason. |
 | `POST` | `/api/integration-authorization-links/{integrationAuthorizationLink}/resend` | Email an open link to its recipient again; the url and expiry do not change. Returns emailed, email_template_disabled, message and the link. 422 when the link has no recipient email, 409 when it is completed, revoked or expired, 429 past 20 requests an hour. |
 | `POST` | `/api/integration-authorization-links/{integrationAuthorizationLink}/revoke` | Revoke a link so its url stops working at once. A link already revoked comes back unchanged; 409 when it was already used to connect. |
 | `POST` | `/api/square/instances` | Create a Square connection for the owner to authorize. Square links only authorize an existing connection, so this comes first. With purpose payments_only the connection only reads payments and payouts (the payout source of a WooCommerce store) and syncs no catalog, orders, inventory, customers or refunds. Returns 201 with data.id, is_authorized, purpose and linked_stores. |

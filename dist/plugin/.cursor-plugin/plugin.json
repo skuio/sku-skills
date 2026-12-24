@@ -1,8 +1,8 @@
 {
   "name": "sku-skills",
   "displayName": "SKU.io Agent Skills",
-  "description": "28 agent skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, plus the SKU.io MCP server (OAuth sign-in).",
-  "version": "0.7.2",
+  "description": "29 agent skills for running inventory, orders, purchasing, catalog and accounting in SKU.io, plus the SKU.io MCP server (OAuth sign-in).",
+  "version": "0.8.0",
   "author": {
     "name": "SKU.io",
     "url": "https://www.sku.io"

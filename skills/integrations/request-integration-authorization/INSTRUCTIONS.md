@@ -166,8 +166,11 @@ in "Handling the link" below.
 ### Handle the response
 
 - **`201`** → `{ "data": { "id", "status": "pending", "url", "expires_at", "emailed_at", … },
-  "meta": { "emailed", "email_template_disabled" } }`. Keep `data.id`; every later call uses it.
+  "meta": { "emailed", "email_template_disabled", "email_held" } }`. Keep `data.id`; every later call uses it.
   - `meta.emailed: true` → tell the user it was emailed, to whom, and when it expires.
+  - `meta.email_held: true` → **the owner did not get it.** This is a test (non-production) site
+    whose mail sandbox keeps every email to an outside party in its Sandbox inbox. Tell the user,
+    and give them `data.url` to send themselves.
   - `meta.emailed: false` with `send_email: true` → **the link exists but no email went out.** Say
     so plainly. If `meta.email_template_disabled` is `true`, the account has switched this email
     off: point the user to `https://{tenant}.sku.io/v2/settings/email-templates/integration_authorization_request`
@@ -199,6 +202,7 @@ curl -sS "https://$SKU_TENANT.sku.io/api/integration-authorization-links/41" \
 | --- | --- | --- | --- |
 | `pending` | Awaiting owner | Created, the page has not been opened. | Nothing yet. If the user asks, resend. |
 | `opened` | Opened by owner | The owner opened the page (or their mail scanner did) but has not finished. | Check `attempt_count` and `last_error` (below). |
+| `completed` with `awaits_account: true` | Company to choose | The owner signed in but has not yet chosen which company or organisation to connect (Xero, for example). Nothing is connected yet. | Tell the user the owner still has to pick the company on the same page; do not report it as connected. |
 | `completed` | Connected | The owner approved. `connected_account_label` names the account they connected; `integration_instance_id` is the connection (on a new-connection link, the one just created). `url` is now `null`. | Report the connected account to the user and ask them to confirm it is the right one. |
 | `expired` | Expired | Past `expires_at` before the owner finished. | Offer a new link (Steps 4 and 5 again, with a new confirmation). There is no extend. |
 | `revoked` | Revoked | Stopped before use. `revoked_reason`: `manual` (someone revoked it), `superseded` (a newer link for the same target replaced it) or `connected_in_app` (the connection was authorized inside SKU.io instead). | `superseded`: find the newer link. `connected_in_app`: nothing to do, it is connected. `manual`: ask before sending another. |
@@ -233,7 +237,8 @@ curl -sS -X POST "https://$SKU_TENANT.sku.io/api/integration-authorization-links
 
 A resend is another email to the outside person, so it needs the user's yes each time ("resend it"
 is one). It is throttled to **20 resend requests an hour** for the caller. `200` returns
-`emailed` and `email_template_disabled` as in Step 5: `emailed: false` means no email went out.
+`emailed`, `email_held` and `email_template_disabled` as in Step 5: `emailed: false` means no email
+went out, and `email_held: true` means a test site kept it in its Sandbox inbox.
 `422` → the link has no recipient email (it was created without one; give the user the link
 instead). `409` → the link is no longer open (completed, revoked or expired). `429` → stop, tell
 the user, and wait for `Retry-After`; never loop on it.

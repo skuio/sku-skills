@@ -38,6 +38,7 @@
         "./skills/record-purchase-invoice",
         "./skills/record-vendor-credit",
         "./skills/remove-fba-stock",
+        "./skills/request-integration-authorization",
         "./skills/set-initial-inventory",
         "./skills/sync-sops",
         "./skills/update-catalog-pricing"

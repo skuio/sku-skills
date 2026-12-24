@@ -57,6 +57,7 @@ One source of truth, three idiomatic outputs. Fix the knowledge in one place; ev
 | `integrations` | **optimize-tiktok-listing-quality** | Diagnose and fix POOR/FAIR TikTok Shop listings toward GOOD, reviewed before it lands |
 | `integrations` | **post-to-tiktok** | Upload a product video, post or schedule it on TikTok, and follow it to published |
 | `integrations` | **remove-fba-stock** | Return or dispose of FBA stock, many SKUs per order |
+| `integrations` | **request-integration-authorization** | Send an outside account owner a one-time link to connect an integration, then follow it |
 | `inventory` | **adjust-inventory** | Increase / decrease / set on-hand stock at a warehouse |
 | `inventory` | **set-initial-inventory** | Load opening stock per warehouse as an initial count on the inventory start date |
 | `manufacturing` | **build-boms** | Create BOMs for manufactured products from the user's recipe sheet |
