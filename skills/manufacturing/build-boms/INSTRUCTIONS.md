@@ -17,7 +17,7 @@ Measure → Find products without a BOM → Read the recipe sheet → Resolve in
 List the manufactured products (iterate `page` to `last_page`, skip any row with `archived_at` set):
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/v2/products?filter[type]=manufactured&per_page=100&page=1" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/v2/products?filter[type]=manufactured&per_page=100&page=1" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 ```
 

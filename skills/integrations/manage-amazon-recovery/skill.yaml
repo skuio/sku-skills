@@ -1,7 +1,7 @@
 name: manage-amazon-recovery
 title: Manage Amazon Recovery Cases
 domain: integrations
-version: 1.0.0
+version: 1.0.1
 description: >-
   Work Amazon FBA reimbursement claims from SKU.io's Amazon Recovery: triage found cases, file
   them in Seller Central with SKU.io's filing pack, and record Amazon's answers and appeals. Use

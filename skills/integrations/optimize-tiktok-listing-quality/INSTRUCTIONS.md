@@ -67,7 +67,7 @@ Run **connect-to-sku** first. Then:
 Then build the worst-first work queue:
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/tiktok-shop/integration-instances/42/listing-quality?filter[tier]=POOR,FAIR&sort=tier&per_page=50" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/tiktok-shop/integration-instances/42/listing-quality?filter[tier]=POOR,FAIR&sort=tier&per_page=50" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 ```
 

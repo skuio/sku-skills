@@ -49,6 +49,20 @@ The value is one comma-separated string. Filter on `sku`; the numeric `id` isn't
 first: `api_read` on `/api/v2/products` with `filter_groups` set to the same base64 string must return
 exactly the rows you expect.
 
+### Filtering sales orders by stock
+
+These two columns take only the values below. Any other value, `true` and `false` included, is ignored without
+an error, and the view shows orders it should have left out.
+
+- **`fulfillable`** (Can Fulfill): `all`, `some` or `none` of the order's items can ship. Narrower values are
+  `all.` or `some.` with `backordered`, `not_backordered` or `released_by_po`, and `none.` with
+  `awaiting_receipts`, `needs_sourcing` or `sourcing_scheduled`.
+- **`has_backorders`**: `active`, `active_covered` (has a PO), `active_uncovered` (no PO),
+  `active_uncovered_scheduled`, `active_uncovered_unscheduled`, `resolved`, `never`.
+
+For "ready to ship", use `fulfillable` `is` `all`. Check it with `api_read` on `/api/sales-orders/list` and
+`filter_groups`: the same count as the unfiltered list usually means the value was ignored.
+
 ## Finish
 
 Tell the user the view's name and that it's on the favorites bar, with the link if the result has one. The

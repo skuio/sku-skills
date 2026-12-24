@@ -60,6 +60,20 @@ each to its column key, and include them all — don't stop at the "obvious" col
    > columns take is / is_not / is_one_of / contains / starts_with …; numeric take is /
    > greater_than / between / is_one_of …; multi-values are ONE comma-joined string, not an
    > array; groups nest max one level.
+   >
+   > **An unknown value is not an error.** A filter with a fixed list of values ignores one it
+   > doesn't know, so the view saves and shows orders it should have left out. On Sales Orders:
+   >
+   > | Column | Values |
+   > | --- | --- |
+   > | `fulfillable` (Can Fulfill) | `all`, `all.backordered`, `all.not_backordered`, `all.released_by_po`, `some`, `some.backordered`, `some.not_backordered`, `some.released_by_po`, `none`, `none.awaiting_receipts`, `none.needs_sourcing`, `none.sourcing_scheduled` |
+   > | `has_backorders` | `active`, `active_covered` (has a PO), `active_uncovered` (no PO), `active_uncovered_scheduled`, `active_uncovered_unscheduled`, `resolved`, `never` |
+   >
+   > Neither takes `true` or `false`. For a "Ready to ship" view use `fulfillable` `is` `all`: open
+   > and reserved orders with stock for every line left to ship and no active backorder. For
+   > "waiting on stock" use `has_backorders` `is` `active`. Check the rows with
+   > `GET /api/sales-orders/list?filter_groups=<base64>`: the same count as the unfiltered
+   > list usually means the value was ignored.
 
    **The column keys must be valid for that
    table** — reuse the keys the page already exposes; don't invent them. **Always include `id`** as
@@ -95,16 +109,18 @@ each to its column key, and include them all — don't stop at the "obvious" col
    `POST /api/data-tables/saved-views/{id}/set-default`.
 
 5. **Output the direct link to the view.** The create response returns the view's `hash`; a data
-   table opens with a view applied via the `?view=<hash>` query param. Build and give the user the
-   URL:
+   table opens with a view applied via the `?view=<hash>` query param. Give the user the URL for
+   the view's table:
 
-   ```
-   https://{tenant}.sku.io/v2/{page}?view={hash}
-   ```
+   | Table | Link |
+   | --- | --- |
+   | Products | `https://{tenant}.sku.io/v2/products?view={hash}` |
+   | Sales Orders | `https://{tenant}.sku.io/v2/orders/sales-orders?view={hash}` |
+   | Purchase Orders | `https://{tenant}.sku.io/v2/orders/purchase-orders?view={hash}` |
+   | Inventory Adjustments | `https://{tenant}.sku.io/v2/inventory/inventory-adjustments?view={hash}` |
 
-   `{page}` is the table's page path — the SPA route where that data table lives (e.g. `products`
-   for the Products table, `sales-orders` for Sales Orders). Example:
-   `https://acme.sku.io/v2/products?view=7329136e-91b1-433b-be6f-23772f2b970e`. Always finish by
+   The page path does not follow the API path or the model name, so a guessed one is usually a 404.
+   For any other table, ask the user for the page's address instead of building one. Always finish by
    giving the user this clickable link (plus the view name and that it's on the favorites bar) — a
    view they can't find isn't much use.
 

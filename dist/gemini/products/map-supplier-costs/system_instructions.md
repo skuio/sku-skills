@@ -54,7 +54,7 @@ so, and let the user archive them in the app.
 ## Step 2 — Find the products without a supplier cost
 
 ```bash
-curl -sS "https://$SKU_TENANT.sku.io/api/v2/products?filter[type]=standard,kit,manufactured,blemished&filter[supplier_price.is_empty]=1&per_page=100&page=1" \
+curl -gsS "https://$SKU_TENANT.sku.io/api/v2/products?filter[type]=standard,kit,manufactured,blemished&filter[supplier_price.is_empty]=1&per_page=100&page=1" \
   -H "Authorization: Bearer $SKU_PAT" -H "Accept: application/json"
 ```
 
