@@ -1,0 +1,14 @@
+{
+  "integration_id": 31,
+  "integration_instance_id": 58,
+  "recipient_name": "Dana Ortiz",
+  "recipient_email": "dana@mainstreetcoffee.example",
+  "note": "Please let SKU.io read the Square payouts for Main Street Coffee so we can book them in the accounts.",
+  "expires_in": "7d",
+  "send_email": true,
+  "context": {
+    "type": "woocommerce_payout_connection",
+    "integration_instance_id": 14,
+    "provider": "square"
+  }
+}

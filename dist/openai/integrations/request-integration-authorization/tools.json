@@ -1,0 +1,295 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_supported_integrations",
+      "description": "The integrations an authorization link can be created for. Each row has integration_id, integration_name, provider_label, required_permission (the SKU.io permission the user needs to create the link), supported, setup_schema (the setup fields the create call takes: key, label, type, required, options, hint, default), owner_hint (who must sign in at the provider) and permission_summary (what the owner is told SKU.io will be able to do). Without integration_instance_id every row answers for a NEW connection; with it the one row for that connection's integration answers for a reconnect of it. (GET /api/integration-authorization-links/supported)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integration_instance_id": {
+            "type": "integer",
+            "description": "An existing connection's id. Returns only its integration, answered for that connection: supported says whether a link can authorize it, and setup_schema is normally empty.",
+            "example": 27
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_integrations",
+      "description": "Every integration with its existing connections (integration_instances: id, integration_id, name). Use it to find the id of the connection a link should authorize. (GET /api/integrations)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filter[name]": {
+            "type": "string",
+            "description": "Exact integration name, as integration_name from list-supported-integrations.",
+            "example": "Square"
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_authorization_links",
+      "description": "Authorization links, newest first, in the standard paginated envelope. Use it to see whether a connection already has an open link before creating another. (GET /api/integration-authorization-links)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filter[integration_id]": {
+            "type": "integer",
+            "description": "Only links for this integration."
+          },
+          "filter[integration_instance_id]": {
+            "type": "integer",
+            "description": "Only links for this connection."
+          },
+          "filter[status]": {
+            "type": "string",
+            "description": "Effective status, comma-separated: pending, opened, completed, expired, revoked.",
+            "example": "pending,opened"
+          },
+          "filter[search]": {
+            "type": "string",
+            "description": "Matches the recipient email, recipient name or connected account."
+          },
+          "sort": {
+            "type": "string",
+            "description": "id, created_at, expires_at, completed_at, recipient_email or status; prefix \"-\" for descending. Default -created_at."
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "Items per page (default 10)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_authorization_link",
+      "description": "Create a one-time authorization link and, with send_email true, email it to the owner. Returns 201 with the link in data (id, status, url, expires_at, emailed_at) and meta.emailed / meta.email_template_disabled / meta.email_held (true on a test site whose mail sandbox kept the email, so the owner never got it). Creating a link for a target that already has an open link revokes the older one (revoked_reason superseded): the same connection, or a new connection of the same integration with the same setup and the same context. (POST /api/integration-authorization-links)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integration_id": {
+            "type": "integer",
+            "description": "integration_id from list-supported-integrations.",
+            "example": 31
+          },
+          "integration_instance_id": {
+            "type": "integer",
+            "description": "The existing connection to authorize or reconnect. Omit for a new connection, which is created when the owner completes the link. Some integrations take only one of the two; read supported from list-supported-integrations.",
+            "example": 27
+          },
+          "recipient_name": {
+            "type": "string",
+            "description": "The owner's name (max 120), used in the email greeting and the link history.",
+            "example": "Jordan Lee"
+          },
+          "recipient_email": {
+            "type": "string",
+            "description": "The owner's email (max 255). Required when send_email is true. Only ever an address the user gave.",
+            "example": "jordan@northpeak-agency.example"
+          },
+          "note": {
+            "type": "string",
+            "description": "A message (max 1000) shown to the owner in the email and on the link page."
+          },
+          "expires_in": {
+            "type": "string",
+            "description": "24h, 3d or 7d. Default 7d.",
+            "example": "7d"
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "true emails the link to recipient_email now. Default false: the link is created and the user shares the returned url themselves.",
+            "example": true
+          },
+          "setup": {
+            "type": "object",
+            "description": "Integration-specific values for a NEW connection, keyed by each setup_schema key from list-supported-integrations (e.g. {\"region\": \"US\"}, {\"shop_domain\": \"example.myshopify.com\", \"name\": \"Shopify\", \"store_id\": 1}). Unknown keys are dropped; a missing required key is a 422 on setup.<key>."
+          },
+          "context": {
+            "type": "object",
+            "description": "What the link is for beyond its connection. One type exists: {\"type\": \"woocommerce_payout_connection\", \"integration_instance_id\": <WooCommerce store's connection id>, \"provider\": \"square\" or \"stripe\"}. On completion SKU.io sets that store's payout_connections.<provider> to the authorized connection. The link must be for that processor's integration; needs the integrations.update permission and the accounting:write scope. Refusals are a 422 on context or context.type.",
+            "example": {
+              "type": "woocommerce_payout_connection",
+              "integration_instance_id": 14,
+              "provider": "square"
+            }
+          }
+        },
+        "required": [
+          "integration_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_authorization_link",
+      "description": "One link with its status (pending, opened, completed, expired, revoked), status_label, awaits_account (true when the owner signed in but has not chosen the company to connect yet: status is completed and status_label \"Company to choose\", but nothing is connected), url (only while open), expires_at, emailed_at, opened_at, attempt_count, last_attempt_at, last_error / last_error_label / last_error_message, completed_at, connected_account_label, integration_instance_id (on a completed new-connection link, the connection it created), revoked_at and revoked_reason. (GET /api/integration-authorization-links/{integrationAuthorizationLink})",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integrationAuthorizationLink": {
+            "type": "integer",
+            "description": "The link id (data.id from create-authorization-link), not public_id."
+          }
+        },
+        "required": [
+          "integrationAuthorizationLink"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "resend_authorization_link",
+      "description": "Email an open link to its recipient again; the url and expiry do not change. Returns emailed, email_template_disabled, message and the link. 422 when the link has no recipient email, 409 when it is completed, revoked or expired, 429 past 20 requests an hour. (POST /api/integration-authorization-links/{integrationAuthorizationLink}/resend)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integrationAuthorizationLink": {
+            "type": "integer",
+            "description": "The link id."
+          }
+        },
+        "required": [
+          "integrationAuthorizationLink"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "revoke_authorization_link",
+      "description": "Revoke a link so its url stops working at once. A link already revoked comes back unchanged; 409 when it was already used to connect. (POST /api/integration-authorization-links/{integrationAuthorizationLink}/revoke)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integrationAuthorizationLink": {
+            "type": "integer",
+            "description": "The link id."
+          }
+        },
+        "required": [
+          "integrationAuthorizationLink"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_square_connection",
+      "description": "Create a Square connection for the owner to authorize. Square links only authorize an existing connection, so this comes first. With purpose payments_only the connection only reads payments and payouts (the payout source of a WooCommerce store) and syncs no catalog, orders, inventory, customers or refunds. Returns 201 with data.id, is_authorized, purpose and linked_stores. (POST /api/square/instances)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Connection name (max 255), unique across every integration in the account; a duplicate is a 422 on name.",
+            "example": "Square payouts (Main Street Coffee)"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "payments_only for a payouts-only connection. Omit for a full Square sales channel.",
+            "example": "payments_only"
+          },
+          "environment": {
+            "type": "string",
+            "description": "sandbox or production.",
+            "example": "production"
+          },
+          "auth_method": {
+            "type": "string",
+            "description": "oauth when the owner will authorize it through a link; manual with an access token.",
+            "example": "oauth"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_square_connection",
+      "description": "One Square connection: is_authorized, granted_scopes, merchant_id, purpose and linked_stores (the WooCommerce stores that read their Square payouts through it). (GET /api/square/instances/{squareIntegrationInstance})",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "squareIntegrationInstance": {
+            "type": "integer",
+            "description": "The Square connection id."
+          }
+        },
+        "required": [
+          "squareIntegrationInstance"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_woocommerce_finance_settings",
+      "description": "How one WooCommerce store books its revenue. payout_connections is {stripe: id, square: id}: the Stripe and Square connections the store reads payouts through (null = none linked). payout_connection_links is {stripe, square}: the open authorization link sent for each processor, or null (id, status, status_label, integration_instance_id, recipient_name, recipient_email, sent_at, opened_at, created_at, expires_at, last_error_label; never the url). When the owner approves, the link entry becomes null and payout_connections holds the connection id. shared_accounts lists processor accounts more than one store uses (provider, account_id, instance_ids, owner_instance_id). Also accounting_sync_mode, payout_processors and payout_sync_errors. 404 when the id is not a WooCommerce store. (GET /api/woo-commerce/{integrationInstance}/finance-settings)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integrationInstance": {
+            "type": "integer",
+            "description": "The WooCommerce store's connection id."
+          }
+        },
+        "required": [
+          "integrationInstance"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_woocommerce_finance_settings",
+      "description": "Change a WooCommerce store's finance settings; only the fields sent change. Used here only to choose which store books a processor account that several stores share. (PUT /api/woo-commerce/{integrationInstance}/finance-settings)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "integrationInstance": {
+            "type": "integer",
+            "description": "The WooCommerce store's connection id."
+          },
+          "shared_account_owner": {
+            "type": "object",
+            "description": "{\"<provider>:<account_id>\": <store connection id>}, keyed as in shared_accounts from get-woocommerce-finance-settings, the value one of that account's instance_ids. null clears the choice.",
+            "example": {
+              "square:MLKV1XY23ABCD": 14
+            }
+          }
+        },
+        "required": [
+          "integrationInstance"
+        ]
+      }
+    }
+  }
+]
