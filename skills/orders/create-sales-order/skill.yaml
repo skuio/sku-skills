@@ -1,7 +1,7 @@
 name: create-sales-order
 title: Create a Sales Order
 domain: orders
-version: 1.2.0
+version: 1.2.1
 description: >-
   Create a sales order in SKU.io with one or more line items: status, date, currency, optional
   customer and store, and the SKUs, quantities and prices sold. Use to place an order for a
@@ -14,7 +14,7 @@ pages:
   - /orders/sales-orders
 icon: mdi-cart-plus
 auth:
-  scopes: [orders:read, orders:write, products:read, settings:read]
+  scopes: [orders:read, orders:write, products:read, customers:read, settings:read]
 api:
   base_url: https://{tenant}.sku.io
   operations:

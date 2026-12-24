@@ -1,7 +1,7 @@
 Use this skill to create a sales order — the record of something being sold to a customer, with
 line items. It maps to `POST /api/sales-orders` (scope `orders:write`). The token also needs
 `orders:read` (to check for an existing order after a timeout — `orders:write` does not imply it),
-`products:read`, and `settings:read`.
+`products:read`, `customers:read` (to look up a `customer_id`), and `settings:read`.
 
 ## Before you post
 

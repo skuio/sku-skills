@@ -5,13 +5,13 @@ _Create a sales order in SKU.io with one or more line items: status, date, curre
 Use this skill to create a sales order — the record of something being sold to a customer, with
 line items. It maps to `POST /api/sales-orders` (scope `orders:write`). The token also needs
 `orders:read` (to check for an existing order after a timeout — `orders:write` does not imply it),
-`products:read`, and `settings:read`.
+`products:read`, `customers:read` (to look up a `customer_id`), and `settings:read`.
 
 ## Step 0 — Connect first
 
 Every call below authenticates as a SKU.io **Personal Access Token** against one specific
 tenant, so two things have to be true before Step 1: `$SKU_TENANT` and `$SKU_PAT` are set, and
-that token actually carries `orders:read`, `orders:write`, `products:read`, `settings:read`.
+that token actually carries `orders:read`, `orders:write`, `products:read`, `customers:read`, `settings:read`.
 
 If you cannot confirm both, **run the `connect-to-sku` skill first** rather than trying a call
 to see what happens. It mints the token, confirms the tenant is the one the user meant, and reads
@@ -132,7 +132,7 @@ Authorization: Bearer <YOUR_SKU_PAT>
 - **Base URL:** `https://{tenant}.sku.io` — replace `{tenant}` with your account subdomain.
   The subdomain may itself contain a dot (beta and staging accounts often do), so take
   **everything** before `.sku.io` in the URL you sign in at, not just the first label.
-- **Required scopes:** `orders:read`, `orders:write`, `products:read`, `settings:read`
+- **Required scopes:** `orders:read`, `orders:write`, `products:read`, `customers:read`, `settings:read`
 
 Mint a token under **Settings → Developer → Personal Access Tokens** in the SKU.io web app.
 See [`shared/authentication.md`](https://github.com/skuio/sku-skills/blob/main/shared/authentication.md) for the full flow.
